@@ -1,8 +1,9 @@
 """FormPilot MCP Server 入口（FastMCP）。
 
-宿主（TRAE / Cursor / Claude …）加载本文件即获得两个工具：
-  - list_templates(): 列出可用表单模板
-  - fill_form(template_id, fields): 按模板填表并导出文件
+宿主（TRAE / Cursor / Claude …）加载本文件即获得以下工具：
+  - list_templates():        列出可用表单模板
+  - fill_form(...):          按预设模板填表并导出
+  - create_custom_table(...):当内容不符合任何预设时，模型用 JSON 自定义/修改表格并导出
 
 LLM 由宿主 Agent 调用；本服务只做 Schema 校验 + 适配器导出（零迁移、无服务器）。
 """
@@ -30,19 +31,8 @@ def list_templates() -> list:
     return schema.list_templates()
 
 
-@mcp.tool()
-def fill_form(template_id: str, fields: Any) -> str:
-    """按模板填表并导出文件。
-
-    Args:
-        template_id: 模板 id（由 list_templates 获取）。
-        fields: 已映射的结构化字段值。
-                单行：dict（键 = 字段 key，由宿主 Agent 从自然语言映射得到）；
-                多行（批量生成整张表）：list[dict]，每个元素一行记录。
-    """
-    tmpl = schema.load_template(template_id)
-    if not tmpl:
-        return f"错误：找不到模板 {template_id}（先用 list_templates 查看可用模板）"
+def _export(tmpl: dict, fields: Any) -> str:
+    """共用填表-导出管线：校验 + 派发到适配器。被 fill_form / create_custom_table 复用。"""
     if isinstance(fields, dict):
         rows = [fields]
     elif isinstance(fields, list):
@@ -63,6 +53,65 @@ def fill_form(template_id: str, fields: Any) -> str:
     except Exception as e:  # noqa: BLE001
         return f"导出失败：{e}"
     return f"已生成文件：{path}（共 {len(rows_valid)} 行数据）"
+
+
+@mcp.tool()
+def fill_form(template_id: str, fields: Any) -> str:
+    """按预设模板填表并导出文件。
+
+    Args:
+        template_id: 模板 id（由 list_templates 获取）。
+        fields: 已映射的结构化字段值。
+                单行：dict（键 = 字段 key，由宿主 Agent 从自然语言映射得到）；
+                多行（批量生成整张表）：list[dict]，每个元素一行记录。
+    """
+    tmpl = schema.load_template(template_id)
+    if not tmpl:
+        return f"错误：找不到模板 {template_id}（先用 list_templates 查看可用模板）"
+    return _export(tmpl, fields)
+
+
+@mcp.tool()
+def create_custom_table(
+    table_json: dict,
+    fields: Any,
+    base_template_id: str | None = None,
+) -> str:
+    """当预设模板无法覆盖表单内容时，由模型用 JSON 自定义定义或基于预设修改表格并导出。
+
+    适用场景：表格结构特殊、预设模板里没有对应字段，或需要临时加列/改列。
+
+    Args:
+        table_json: 自定义表格定义，与 templates/*.json 同结构。常用键：
+            - name: 表名（必填，用于文件名与表头）
+            - fields: List[dict]，每列定义：
+                {key, label, type(默认 string), required, default, min, computed}
+              type ∈ {string, text, integer, number, boolean, date}
+              computed: 派生列，如 "wins*3+draws"（仅允许字段参与算术）
+            - adapter: 导出格式，默认 'excel'（其余格式待团队实现）
+            - output_filename: 可选，支持 {{key}} 占位符；缺省按 name 生成
+            - department / description: 可选，仅用于说明
+        fields: 数据，与 fill_form 一致：
+                单行 dict 或多行 list[dict]（每行一条记录）。
+        base_template_id: 可选。先加载该预设模板，再用 table_json 的同名键覆盖合并，
+            实现「在预设基础上自定义修改」。例如只改字段、其余沿用预设。
+    """
+    if not isinstance(table_json, dict):
+        return "错误：table_json 需为对象(dict)"
+    base = schema.load_template(base_template_id) if base_template_id else {}
+    if base_template_id and not base:
+        return f"错误：找不到基础模板 {base_template_id}"
+    # 合并：base 的键被 table_json 覆盖（自定义修改）
+    tmpl = dict(base)
+    for k, v in table_json.items():
+        tmpl[k] = v
+    if not tmpl.get("fields"):
+        return "错误：自定义表格必须包含 fields 字段定义（列定义）"
+
+    tmpl.setdefault("id", "custom")
+    tmpl.setdefault("name", "自定义表格")
+    tmpl.setdefault("adapter", base.get("adapter", "excel"))
+    return _export(tmpl, fields)
 
 
 if __name__ == "__main__":

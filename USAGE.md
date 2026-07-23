@@ -34,7 +34,7 @@ FormPilot 把这件事变成三步走：
 | **模板（Template）** | 一个 JSON 文件，定义一张表的字段、类型、校验、目标格式                    | `tiyu_saicheng.json` = 体育部赛程积分表    |
 | **字段（Field）**    | 表里的每一列：键 / 标签 / 类型 / 是否必填 / 默认值 / 最小值 / 计算        | `points = wins*3 + draws*1` 是自动算的积 |
 | **适配器（Adapter）** | 决定导出成什么格式：Excel / Word / PDF / 在线表 / 问卷星          | 体育部表用 `excel` 适配器 → `.xlsx`        |
-| **MCP Server**   | 把 `list_templates` / `fill_form` 两个工具暴露给宿主 AI 的程序 | `server.py`                        |
+| **MCP Server**   | 把 `list_templates` / `fill_form` / `create_custom_table` 三个工具暴露给宿主 AI 的程序 | `server.py`                        |
 
 ---
 
@@ -82,6 +82,24 @@ FormPilot 把这件事变成三步走：
 > AI 调 `fill_form('kaoqin', [ {...}, {...}, {...} ])` → 一次导出 3 行（甚至 30 行）的 `考勤表.xlsx`
 
 **全程你只动了嘴，没开 Excel、没手敲。**
+
+### 第 3 步：预设模板没有怎么办？——自定义表格接口
+
+当表单结构特殊、预设里没有对应字段，或需要临时加列/改列时，直接让模型用 JSON 定义表格：
+
+> 你：「做个社团招新明细表，列有 社团/姓名/年级/会费，再帮我写两行：模联 张三 10 年级；街舞 李四 11 年级 会费50」
+>
+> AI 调 `create_custom_table({自定义列定义}, [两行数据])`
+> → 返回：`已生成文件：…/samples/outputs/招新_模联.xlsx`
+
+**三种用法**：
+
+1. **纯自定义**（不依赖任何预设）：`table_json` 里给出 `name` + `fields` 即可。
+2. **基于预设修改**：加 `base_template_id` 指定预设，`table_json` 只写要改/追加的字段，其余沿用预设：
+   > `create_custom_table({'fields': [追加列…]}, rows, base_template_id='tiyu_saicheng')`
+3. **数据格式**：`fields` 单行 `dict` 或多行 `list[dict]`，与 `fill_form` 完全一致。
+
+`table_json` 的字段定义（`fields` 元素）支持：`key` / `label` / `type`（`string`/`text`/`integer`/`number`/`boolean`/`date`）/ `required` / `default` / `min` / `computed`（如 `"wins*3+draws"`，仅允许字段算术）。`adapter` 默认 `excel`，`output_filename` 支持 `{{key}}` 占位符。
 
 ---
 
@@ -133,11 +151,13 @@ python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_
 
 ## 五、已验证（本次实测输出）
 
-- `test_core.py` → **PASS**（含多行用例 `test_multiline`）
+- `test_core.py` → **PASS**（含多行用例 `test_multiline`、自定义表 `test_custom_table`、基于预设修改 `test_custom_table_from_base`）
 - `list_templates()` → 返回 3 个模板（新增 `kaoqin` 考勤表）
 - `fill_form` 单行 `dict` **与** 多行 `list[dict]` 均验证通过
 - `fill_form('tiyu_saicheng', ...)` 单条 → `points` 正确算出 17
 - `fill_form('kaoqin', 多行)` → 生成 `考勤表.xlsx`（共 N 行数据）
+- `create_custom_table` 纯自定义 → 生成 `招新_模联.xlsx`
+- `create_custom_table(..., base_template_id='tiyu_saicheng')` → 在预设上追加列成功
 - `samples/outputs/` 已含：`体育部_赛程积分表.xlsx` + `文艺部_报名_赵六.xlsx` + `考勤表.xlsx`
 
 ---

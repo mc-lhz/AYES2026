@@ -67,8 +67,74 @@ def test_multiline() -> str:
     return path
 
 
+def test_custom_table() -> str:
+    """自定义表格接口：模型用 JSON 直接定义表格并批量导出，无需预设模板。"""
+    # 自定义列定义（模拟模型从自然语言归纳出的表格结构）
+    table_json = {
+        "name": "社团招新明细",
+        "adapter": "excel",
+        "output_filename": "招新_{{club}}",
+        "fields": [
+            {"key": "club", "label": "社团", "type": "string", "required": True},
+            {"key": "name", "label": "姓名", "type": "string", "required": True},
+            {"key": "grade", "label": "年级", "type": "integer", "min": 1},
+            {"key": "fee", "label": "会费", "type": "number", "default": 0},
+            {"key": "headcount", "label": "人数", "type": "integer", "computed": "grade+0"},
+        ],
+    }
+    rows = [
+        {"club": "模联", "name": "张三", "grade": 10},
+        {"club": "街舞", "name": "李四", "grade": 11, "fee": 50},
+    ]
+    adapter = get_adapter(table_json["adapter"])
+    ok, vals, errors = validator.validate_rows(table_json, rows)
+    assert ok, errors
+    out = os.path.join(ROOT, "samples", "outputs")
+    path = adapter.export(table_json, vals, out)
+    assert os.path.exists(path), path
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    sheet_rows = list(wb.active.iter_rows(values_only=True))
+    assert sheet_rows[0] == ("社团", "姓名", "年级", "会费", "人数"), sheet_rows
+    assert sheet_rows[1][0] == "模联" and sheet_rows[2][0] == "街舞", sheet_rows
+    return path
+
+
+def test_custom_table_from_base() -> str:
+    """基于预设模板自定义修改：继承 tiyu_saicheng，追加一列「备注」。"""
+    table_json = {
+        "fields": [
+            {"key": "class_name", "label": "班级", "type": "string", "required": True},
+            {"key": "wins", "label": "胜", "type": "integer", "default": 0},
+            {"key": "draws", "label": "平", "type": "integer", "default": 0},
+            {"key": "losses", "label": "负", "type": "integer", "default": 0},
+            {"key": "points", "label": "积分", "type": "integer", "computed": "wins*3+draws"},
+            {"key": "note", "label": "备注", "type": "string"},  # 自定义追加列
+        ]
+    }
+    rows = [{"class_name": "高一(9)班", "wins": 2, "draws": 1, "note": "新晋黑马"}]
+    # 复用 server._export 的合并逻辑（base + override）
+    import server as srv
+
+    result = srv.create_custom_table(table_json, rows, base_template_id="tiyu_saicheng")
+    assert result.startswith("已生成文件："), result
+    from openpyxl import load_workbook
+
+    path = result[len("已生成文件：") :].split("（")[0]
+    wb = load_workbook(path)
+    sheet_rows = list(wb.active.iter_rows(values_only=True))
+    assert sheet_rows[0][-1] == "备注", sheet_rows
+    assert sheet_rows[1][-1] == "新晋黑马", sheet_rows
+    return path
+
+
 if __name__ == "__main__":
     p1 = test_flow()
     p2 = test_multiline()
+    p3 = test_custom_table()
+    p4 = test_custom_table_from_base()
     print("PASS single:", p1)
     print("PASS multiline:", p2)
+    print("PASS custom_table:", p3)
+    print("PASS custom_from_base:", p4)
