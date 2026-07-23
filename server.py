@@ -18,6 +18,27 @@ from typing import Any
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+# MCP over stdio 必须用「每写即刷」的输出：管道下 Python 默认块缓冲，工具响应会
+# 滞留在缓冲区，宿主（TRAE/Cursor 等）拿不到回包而“卡死”。reconfigure 不一定对
+# FastMCP 运行时抓取到的 stdout 引用生效，故用强制 flush 的包装器兜底。
+if not sys.stdout.isatty():
+    class _FlushWriter:
+        def __init__(self, stream):
+            self._s = stream
+        def write(self, data):
+            self._s.write(data)
+            self._s.flush()
+        def flush(self):
+            self._s.flush()
+        def __getattr__(self, name):
+            return getattr(self._s, name)
+    sys.stdout = _FlushWriter(sys.stdout)
+    sys.stderr = _FlushWriter(sys.stderr)
+
+# 预导入 openpyxl：在 MCP 事件循环启动【之前】完成，避免工具调用期间（事件循环内）
+# 惰性 import 触发死锁/卡死（实测 stdio 子进程在工具执行中 import openpyxl 会挂起）。
+import openpyxl  # noqa: F401
+
 from mcp.server.fastmcp import FastMCP
 from src.adapters import get_adapter
 from src.core import schema, validator
