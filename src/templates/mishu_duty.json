@@ -1,0 +1,16 @@
+{
+  "id": "mishu_duty",
+  "name": "秘书处值班表",
+  "department": "秘书处",
+  "adapter": "excel",
+  "format": "xlsx",
+  "description": "学生会办公室每日值班排班登记（多行批量）",
+  "fields": [
+    {"key": "date", "label": "日期", "type": "string", "required": true},
+    {"key": "name", "label": "姓名", "type": "string", "required": true},
+    {"key": "slot", "label": "时段", "type": "string", "required": false, "default": "12:30-13:30"},
+    {"key": "location", "label": "地点", "type": "string", "required": false, "default": "学生会办公室"},
+    {"key": "note", "label": "备注", "type": "string", "required": false}
+  ],
+  "output_filename": "秘书处_值班_{{date}}.xlsx"
+}

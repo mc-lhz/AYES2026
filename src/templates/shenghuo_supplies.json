@@ -1,0 +1,18 @@
+{
+  "id": "shenghuo_supplies",
+  "name": "生活部物资领用表",
+  "department": "生活部",
+  "adapter": "excel",
+  "format": "xlsx",
+  "description": "活动物资领用与归还登记（含自动小计）",
+  "fields": [
+    {"key": "item", "label": "物品名称", "type": "string", "required": true},
+    {"key": "price", "label": "单价", "type": "number", "required": false, "default": 0},
+    {"key": "qty", "label": "数量", "type": "integer", "required": true, "min": 1},
+    {"key": "subtotal", "label": "小计", "type": "number", "required": false, "computed": "price*qty"},
+    {"key": "applicant", "label": "领用人", "type": "string", "required": true},
+    {"key": "purpose", "label": "用途", "type": "string", "required": false},
+    {"key": "date", "label": "领用日期", "type": "string", "required": true}
+  ],
+  "output_filename": "生活部_物资领用_{{date}}.xlsx"
+}
