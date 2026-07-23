@@ -1,0 +1,15 @@
+{
+    "id": "wenyi_baoming",
+    "name": "文艺部活动报名表",
+    "department": "文艺部",
+    "adapter": "excel",
+    "format": "xlsx",
+    "description": "社团活动报名收集",
+    "fields": [
+        {"key": "name", "label": "姓名", "type": "string", "required": true},
+        {"key": "grade", "label": "年级", "type": "string", "required": true},
+        {"key": "program", "label": "报名节目", "type": "string", "required": false},
+        {"key": "contact", "label": "联系方式", "type": "string", "required": false}
+    ],
+    "output_filename": "文艺部_报名_{{name}}.xlsx"
+}

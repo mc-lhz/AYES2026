@@ -1,0 +1,9 @@
+[project]
+name = "formpilot"
+version = "0.1.0"
+description = "AYES2026 校园表单自动填充 MCP 技能（本地优先 + 多适配器）"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp",
+    "openpyxl",
+]
