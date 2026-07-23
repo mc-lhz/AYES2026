@@ -36,8 +36,10 @@ def test_flow() -> str:
     from openpyxl import load_workbook
 
     wb = load_workbook(path)
-    rows = list(wb.active.iter_rows(values_only=True))
-    assert rows[1][0] == "高一(3)班", rows
+    ws = wb.active
+    rows = list(ws.iter_rows(values_only=True))
+    assert ws.cell(row=1, column=1).value, "缺少标题行"
+    assert rows[2][0] == "高一(3)班", rows  # 标题+表头之后才是数据
     return path
 
 
@@ -62,8 +64,8 @@ def test_multiline() -> str:
 
     wb = load_workbook(path)
     sheet_rows = list(wb.active.iter_rows(values_only=True))
-    assert len(sheet_rows) == 4, sheet_rows  # 1 表头 + 3 数据
-    assert sheet_rows[1][0] == "高一(1)班" and sheet_rows[3][0] == "高一(3)班", sheet_rows
+    assert len(sheet_rows) == 5, sheet_rows  # 标题 + 表头 + 3 数据
+    assert sheet_rows[2][0] == "高一(1)班" and sheet_rows[4][0] == "高一(3)班", sheet_rows
     return path
 
 
@@ -96,8 +98,8 @@ def test_custom_table() -> str:
 
     wb = load_workbook(path)
     sheet_rows = list(wb.active.iter_rows(values_only=True))
-    assert sheet_rows[0] == ("社团", "姓名", "年级", "会费", "人数"), sheet_rows
-    assert sheet_rows[1][0] == "模联" and sheet_rows[2][0] == "街舞", sheet_rows
+    assert sheet_rows[1] == ("社团", "姓名", "年级", "会费", "人数"), sheet_rows
+    assert sheet_rows[2][0] == "模联" and sheet_rows[3][0] == "街舞", sheet_rows
     return path
 
 
@@ -124,8 +126,36 @@ def test_custom_table_from_base() -> str:
     path = result[len("已生成文件：") :].split("（")[0]
     wb = load_workbook(path)
     sheet_rows = list(wb.active.iter_rows(values_only=True))
-    assert sheet_rows[0][-1] == "备注", sheet_rows
-    assert sheet_rows[1][-1] == "新晋黑马", sheet_rows
+    assert sheet_rows[1][-1] == "备注", sheet_rows
+    assert sheet_rows[2][-1] == "新晋黑马", sheet_rows
+    return path
+
+
+def test_styled_export() -> str:
+    """样式与真实类型：标题行 / 表头填充 / 日期为 datetime / 整数格式 0。"""
+    import datetime as _dt
+
+    tmpl = schema.load_template("jiji_discipline")
+    row = {"class_name": "高一(3)班", "date": "2026-07-24", "reason": "眼保健操未做", "deduct": 2}
+    ok, vals, errors = validator.validate_rows(tmpl, [row])
+    assert ok, errors
+    adapter = get_adapter(tmpl["adapter"])
+    out = os.path.join(ROOT, "samples", "outputs")
+    path = adapter.export(tmpl, vals, out)
+
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    ws = wb.active
+    assert ws.cell(row=1, column=1).value == tmpl["name"], "标题行缺失"
+    hfill = ws.cell(row=2, column=1).fill
+    assert hfill and hfill.fgColor and hfill.fgColor.rgb not in (None, "00000000"), "表头未填充"
+    date_col = next(i for i, f in enumerate(tmpl["fields"], 1) if f["key"] == "date")
+    dval = ws.cell(row=3, column=date_col).value
+    assert isinstance(dval, _dt.date), f"日期未写成真实日期: {dval!r}"
+    assert ws.cell(row=3, column=date_col).number_format == "yyyy-mm-dd", "日期格式缺失"
+    deduct_col = next(i for i, f in enumerate(tmpl["fields"], 1) if f["key"] == "deduct")
+    assert ws.cell(row=3, column=deduct_col).number_format == "0", "整数格式缺失"
     return path
 
 
@@ -134,7 +164,9 @@ if __name__ == "__main__":
     p2 = test_multiline()
     p3 = test_custom_table()
     p4 = test_custom_table_from_base()
+    p5 = test_styled_export()
     print("PASS single:", p1)
     print("PASS multiline:", p2)
     print("PASS custom_table:", p3)
     print("PASS custom_from_base:", p4)
+    print("PASS styled_export:", p5)

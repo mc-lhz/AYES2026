@@ -6,7 +6,7 @@
   "format": "xlsx",
   "description": "学生会办公室每日值班排班登记（多行批量）",
   "fields": [
-    {"key": "date", "label": "日期", "type": "string", "required": true},
+    {"key": "date", "label": "日期", "type": "date", "required": true},
     {"key": "name", "label": "姓名", "type": "string", "required": true},
     {"key": "slot", "label": "时段", "type": "string", "required": false, "default": "12:30-13:30"},
     {"key": "location", "label": "地点", "type": "string", "required": false, "default": "学生会办公室"},

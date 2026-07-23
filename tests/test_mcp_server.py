@@ -8,6 +8,8 @@
 要求：venv 内已装 mcp + openpyxl。
 """
 import asyncio
+import datetime as _dt
+import json
 import os
 import sys
 import tempfile
@@ -44,6 +46,7 @@ async def main() -> None:
     names = {t.name for t in tools}
     assert {
         "list_templates",
+        "get_template",
         "fill_form",
         "create_custom_table",
         "append_rows",
@@ -97,6 +100,39 @@ async def main() -> None:
     out = _text(res)
     assert "找不到模板" in out, out
     print("PASS error_handling:", out)
+
+    # 5b) get_template 内省：返回字段定义，供调用前确认（消除盲猜 key）
+    res = await mcp.call_tool("get_template", {"template_id": "jiji_discipline"})
+    try:
+        gt = json.loads(_text(res))
+    except Exception:
+        gt = {}
+    assert "fields" in gt and any(f.get("key") == "date" for f in gt.get("fields", [])), gt
+    print("PASS get_template:", gt.get("id"))
+
+    # 5c) 真实日期类型：jiji_discipline 的 date 应为 Excel 日期（可排序/筛选）
+    res = await mcp.call_tool(
+        "fill_form",
+        {
+            "template_id": "jiji_discipline",
+            "fields": {
+                "class_name": "高一(3)班",
+                "date": "2026-07-24",
+                "reason": "眼保健操未做",
+                "deduct": 2,
+            },
+        },
+    )
+    out = _text(res)
+    assert out.startswith("已生成文件："), out
+    path = out[len("已生成文件：") :].split("（")[0]
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    ws = wb.active
+    v = ws.cell(row=3, column=2).value  # 标题+表头后第 1 数据行，第 2 列=日期
+    assert isinstance(v, _dt.date), f"日期未写成真实日期: {v!r}"
+    print("PASS real_date_type:", v)
 
     # 6) 追加新行：在已有 Excel 上追加，不重生成
     from utils.adapters import get_adapter

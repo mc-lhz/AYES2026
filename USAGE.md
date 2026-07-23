@@ -15,7 +15,7 @@ FormPilot 把这件事变成三步走：
 ```
 你用自然语言提需求
   → 宿主 AI（自带 LLM）把需求映射成结构化字段
-  → 调 FormPilot 的 fill_form 工具
+  → 调 FormPilot 的 fill_form 工具（另有 get_template 供调用前确认字段）
   → FormPilot 套"模板 Schema"做校验，交给对应"适配器"导出文件
 ```
 
@@ -34,7 +34,7 @@ FormPilot 把这件事变成三步走：
 | **模板（Template）** | 一个 JSON 文件，定义一张表的字段、类型、校验、目标格式                    | `tiyu_saicheng.json` = 体育部赛程积分表    |
 | **字段（Field）**    | 表里的每一列：键 / 标签 / 类型 / 是否必填 / 默认值 / 最小值 / 计算        | `points = wins*3 + draws*1` 是自动算的积 |
 | **适配器（Adapter）** | 决定导出成什么格式：Excel / Word / PDF / 在线表 / 问卷星          | 体育部表用 `excel` 适配器 → `.xlsx`        |
-| **MCP Server**   | 把 `list_templates` / `fill_form` / `create_custom_table` 三个工具暴露给宿主 AI 的程序 | `server.py`                        |
+| **MCP Server**   | 把 `list_templates` / `get_template` / `fill_form` / `create_custom_table` / `append_rows` 五个工具暴露给宿主 AI 的程序 | `server.py`                        |
 
 ---
 

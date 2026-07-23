@@ -12,7 +12,8 @@
     {"key": "subtotal", "label": "小计", "type": "number", "required": false, "computed": "price*qty"},
     {"key": "applicant", "label": "领用人", "type": "string", "required": true},
     {"key": "purpose", "label": "用途", "type": "string", "required": false},
-    {"key": "date", "label": "领用日期", "type": "string", "required": true}
+    {"key": "date", "label": "领用日期", "type": "date", "required": true}
   ],
+  "summary": {"key": "subtotal", "op": "sum", "label": "合计"},
   "output_filename": "生活部_物资领用_{{date}}.xlsx"
 }

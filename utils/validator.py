@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import datetime as _dt
 from typing import Any, Tuple
 
 
@@ -14,15 +15,30 @@ def _coerce(value: Any, ftype: str) -> Any:
         if isinstance(value, bool):
             raise ValueError("需要整数")
         return int(value)
-    if ftype in ("string", "text", "date"):
-        return str(value)
     if ftype == "number":
         return float(value)
     if ftype == "boolean":
         if isinstance(value, str):
             return value.strip().lower() in ("1", "true", "yes", "是", "y")
         return bool(value)
-    return value  # 未知类型按原值
+    if ftype == "date":
+        # 解析为真正的 datetime.date，使 Excel 里是日期（可排序/筛选/透视），
+        # 而非纯文本。支持常见写法：2026-07-24 / 2026/07/24 / 2026年07月24日。
+        if isinstance(value, _dt.datetime):
+            return value.date()
+        if isinstance(value, _dt.date):
+            return value
+        if isinstance(value, str):
+            s = value.strip()
+            for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%Y年%m月%d日", "%m-%d", "%m/%d"):
+                try:
+                    return _dt.datetime.strptime(s, fmt).date()
+                except ValueError:
+                    continue
+            raise ValueError(f"日期无法解析（应为 YYYY-MM-DD）：{value!r}")
+        raise ValueError(f"日期类型不支持：{value!r}")
+    # string / text / 未知类型：保持字符串
+    return str(value)
 
 
 def _compute(expr: str, values: dict) -> Any:

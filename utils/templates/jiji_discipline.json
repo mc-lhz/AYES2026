@@ -7,7 +7,7 @@
   "description": "日常纪律检查扣分登记（多行批量）",
   "fields": [
     {"key": "class_name", "label": "班级", "type": "string", "required": true},
-    {"key": "date", "label": "日期", "type": "string", "required": true},
+    {"key": "date", "label": "日期", "type": "date", "required": true},
     {"key": "reason", "label": "扣分事由", "type": "string", "required": true},
     {"key": "deduct", "label": "扣分值", "type": "integer", "required": true, "min": 1},
     {"key": "checker", "label": "检查人", "type": "string", "required": false}

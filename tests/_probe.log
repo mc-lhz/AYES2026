@@ -1,4 +1,4 @@
-[0.98s] initialize: OK
+[1.01s] initialize: OK
 fill_form: OK in 0.01s
 create_custom_table: OK in 0.01s
-append_rows: OK in 0.01s
+append_rows: OK in 0.02s

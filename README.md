@@ -7,8 +7,8 @@ AYES2026 赛道一项目。把"学生会手动填表"变成一句话：在 TRAE 
 
 ```
 宿主 Agent（调自身 LLM 理解+映射）
-   → 调 MCP 工具 list_templates / fill_form
-   → Schema 校验 → 适配器导出
+   → 调 MCP 工具 list_templates / get_template / fill_form / create_custom_table / append_rows
+   → Schema 校验 → 适配器导出（带标题/表头样式/冻结/自动列宽/筛选；日期与数字按真实类型写入）
 ```
 无服务器、无数据库、无账号体系（零迁移）。LLM 由宿主 Agent 调用；本服务只做
 Schema 校验 + 适配器导出。`utils/llm.py`（规划中）仅兜底，MVP 不含。

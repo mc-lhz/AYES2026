@@ -2,9 +2,10 @@
 
 宿主（TRAE / Cursor / Claude …）加载本文件即获得以下工具：
   - list_templates():        列出可用表单模板
-  - fill_form(...):          按预设模板填表并导出（生成新文件）
+  - get_template(id):        读取某模板完整定义（字段 key/类型/必填），供调用前确认
+  - fill_form(...):          按预设模板填表并导出（生成新文件，带标题/表头样式/冻结/筛选）
   - create_custom_table(...):当内容不符合任何预设时，模型用 JSON 自定义/修改表格并导出
-  - append_rows(...):        向已存在的 Excel 文件追加新行（事后补录，不重生成）
+  - append_rows(...):        向已存在的 Excel 文件追加新行（按表头定位列，事后补录）
 
 LLM 由宿主 Agent 调用；本服务只做 Schema 校验 + 适配器导出（零迁移、无服务器）。
 """
@@ -41,8 +42,9 @@ import openpyxl  # noqa: F401
 from openpyxl import load_workbook  # 同上：模块级预导入，避免事件循环内惰性 import
 
 from mcp.server.fastmcp import FastMCP
-from utils.adapters import get_adapter
+from utils.adapters import get_adapter, excel_value, number_format_for
 from utils import schema, validator
+import json
 
 OUTPUT_DIR = os.path.join(HERE, "samples", "outputs")
 
@@ -158,6 +160,36 @@ def _locate_existing(tmpl: dict, file_path: str | None) -> str | None:
     return matches[0]
 
 
+def _find_header(ws, fields_def: list) -> tuple:
+    """在文件前 20 行内定位表头行，返回 (row, {field_key: col_index})。
+
+    通过表头单元格值匹配字段 label 或 key（兼容「有标题行 / 无标题行」两种情况）。
+    找不到返回 (None, None)。
+    """
+    labels = {f.get("label", f["key"]) for f in fields_def}
+    for r in range(1, min(ws.max_row, 20) + 1):
+        header_cells = {
+            c: ws.cell(row=r, column=c).value
+            for c in range(1, ws.max_column + 1)
+        }
+        matched = 0
+        for v in header_cells.values():
+            if v in labels:
+                matched += 1
+            elif isinstance(v, str) and v in {f["key"] for f in fields_def}:
+                matched += 1
+        if matched >= max(1, len(fields_def) - 1):
+            col_map: dict = {}
+            for f in fields_def:
+                target = f.get("label", f["key"])
+                for c, v in header_cells.items():
+                    if v == target or v == f["key"]:
+                        col_map[f["key"]] = c
+                        break
+            return r, col_map
+    return None, None
+
+
 @mcp.tool()
 def append_rows(
     template_id: str,
@@ -168,6 +200,9 @@ def append_rows(
 
     与 fill_form 的区别：fill_form 生成一份全新文件；append_rows 在既有文件末尾
     追加记录，适用于「表已填好、事后要补几条」的场景。
+
+    健壮性：按表头 label/key 定位目标列（不依赖列顺序）；自动跳过末尾空行/汇总行，
+    定位真正的最后数据行；若文件表头与模板字段不匹配则直接报错，不会静默写错列。
 
     Args:
         template_id: 模板 id（决定校验规则与列顺序，需与生成该文件的模板一致）。
@@ -195,19 +230,83 @@ def append_rows(
         rows = fields
     else:
         return "错误：fields 需为单行 dict 或多行 list[dict]"
+
     ok, rows_valid, errors = validator.validate_rows(tmpl, rows)
     if not ok:
         return "校验未通过：\n" + "\n".join(errors)
+
     try:
+        from openpyxl.styles import Alignment, Border, Font, Side
+        from openpyxl.utils import get_column_letter
+
+        THIN = Side(style="thin", color="D9D9D9")
+        BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+        CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        LEFT = Alignment(horizontal="left", vertical="center", wrap_text=True)
+
         wb = load_workbook(target)
         ws = wb.active
         fields_def = tmpl.get("fields", [])
-        for row in rows_valid:
-            ws.append([row.get(f["key"]) for f in fields_def])
+
+        # 1) 定位表头（兼容有/无标题行）；并核对列是否齐全
+        header_row, col_map = _find_header(ws, fields_def)
+        if header_row is None:
+            return (
+                "错误：目标文件表头与模板不匹配，无法安全追加"
+                f"（模板字段：{', '.join(f['key'] for f in fields_def)}）"
+            )
+        missing = [f["key"] for f in fields_def if f["key"] not in col_map]
+        if missing:
+            return "错误：目标文件缺少以下列，无法安全追加：" + ", ".join(missing)
+
+        # 2) 定位真正的最后数据行（跳过末尾空行/汇总行）
+        last = header_row
+        for r in range(header_row + 1, ws.max_row + 1):
+            if any(
+                ws.cell(row=r, column=col).value not in (None, "")
+                for col in col_map.values()
+            ):
+                last = r
+        start = last + 1
+
+        # 3) 按列映射写入，并套用与数据行一致的类型格式 / 边框
+        for offset, row in enumerate(rows_valid, start=start):
+            r = offset
+            for f in fields_def:
+                col = col_map[f["key"]]
+                cell = ws.cell(
+                    row=r, column=col, value=excel_value(f, row.get(f["key"]))
+                )
+                cell.border = BORDER
+                cell.font = Font(size=11)
+                cell.alignment = (
+                    LEFT if f.get("type", "string") in ("string", "text") else CENTER
+                )
+                nf = number_format_for(f.get("type", "string"))
+                if nf:
+                    cell.number_format = nf
         wb.save(target)
     except Exception as e:  # noqa: BLE001
         return f"追加失败：{e}"
     return f"已追加 {len(rows_valid)} 行到：{target}（原文件已更新）"
+
+
+@mcp.tool()
+def get_template(template_id: str) -> dict:
+    """读取某模板的完整定义，供调用前确认字段 key / 类型 / 必填 / 默认值。
+
+    宿主 Agent 在 fill_form / append_rows 之前调用本工具，可避免「盲猜字段 key」
+    而退化为 create_custom_table 另存新文件。
+
+    Args:
+        template_id: 模板 id（由 list_templates 获取）。
+    Returns:
+        模板字典（含 id / name / fields 等）；找不到返回带 error 键的字典。
+    """
+    tmpl = schema.load_template(template_id)
+    if not tmpl:
+        return {"error": f"找不到模板 {template_id}（先用 list_templates 查看）"}
+    return tmpl
 
 
 if __name__ == "__main__":
