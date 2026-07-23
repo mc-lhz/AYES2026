@@ -2,13 +2,15 @@
 
 宿主（TRAE / Cursor / Claude …）加载本文件即获得以下工具：
   - list_templates():        列出可用表单模板
-  - fill_form(...):          按预设模板填表并导出
+  - fill_form(...):          按预设模板填表并导出（生成新文件）
   - create_custom_table(...):当内容不符合任何预设时，模型用 JSON 自定义/修改表格并导出
+  - append_rows(...):        向已存在的 Excel 文件追加新行（事后补录，不重生成）
 
 LLM 由宿主 Agent 调用；本服务只做 Schema 校验 + 适配器导出（零迁移、无服务器）。
 """
 from __future__ import annotations
 
+import glob as _glob
 import os
 import sys
 from typing import Any
@@ -112,6 +114,80 @@ def create_custom_table(
     tmpl.setdefault("name", "自定义表格")
     tmpl.setdefault("adapter", base.get("adapter", "excel"))
     return _export(tmpl, fields)
+
+
+def _locate_existing(tmpl: dict, file_path: str | None) -> str | None:
+    """定位已存在的目标 Excel 文件。
+
+    - 显式 file_path：存在即返回，否则 None。
+    - 省略：按模板 output_filename 的静态前缀/后缀在 OUTPUT_DIR 自动查找最新匹配文件。
+    """
+    if file_path:
+        return file_path if os.path.exists(file_path) else None
+    pattern = tmpl.get("output_filename", "")
+    if not pattern:
+        return None
+    prefix = pattern.split("{{", 1)[0]
+    suffix = pattern.rsplit("}}", 1)[-1] if "}}" in pattern else ""
+    matches = _glob.glob(os.path.join(OUTPUT_DIR, prefix + "*" + suffix))
+    if not matches:
+        return None
+    matches.sort(key=os.path.getmtime, reverse=True)
+    return matches[0]
+
+
+@mcp.tool()
+def append_rows(
+    template_id: str,
+    fields: Any,
+    file_path: str | None = None,
+) -> str:
+    """向已存在的 Excel 文件追加新行（事后补录，不重新生成、保留原有数据）。
+
+    与 fill_form 的区别：fill_form 生成一份全新文件；append_rows 在既有文件末尾
+    追加记录，适用于「表已填好、事后要补几条」的场景。
+
+    Args:
+        template_id: 模板 id（决定校验规则与列顺序，需与生成该文件的模板一致）。
+        fields: 追加的数据，单行 dict 或多行 list[dict]（每行一条记录）。
+        file_path: 可选。目标 xlsx 完整路径；省略时按模板 output_filename
+            自动定位 OUTPUT_DIR 下最新匹配的文件。
+    """
+    tmpl = schema.load_template(template_id)
+    if not tmpl:
+        return f"错误：找不到模板 {template_id}（先用 list_templates 查看可用模板）"
+    if tmpl.get("adapter", "excel") != "excel":
+        return (
+            f"错误：append_rows 当前仅支持 excel 适配器"
+            f"（模板 adapter={tmpl.get('adapter')}）"
+        )
+    target = _locate_existing(tmpl, file_path)
+    if not target:
+        return (
+            "错误：找不到目标 Excel 文件（可用 file_path 显式指定，"
+            "或先用 fill_form 生成）"
+        )
+    if isinstance(fields, dict):
+        rows = [fields]
+    elif isinstance(fields, list):
+        rows = fields
+    else:
+        return "错误：fields 需为单行 dict 或多行 list[dict]"
+    ok, rows_valid, errors = validator.validate_rows(tmpl, rows)
+    if not ok:
+        return "校验未通过：\n" + "\n".join(errors)
+    try:
+        from openpyxl import load_workbook
+
+        wb = load_workbook(target)
+        ws = wb.active
+        fields_def = tmpl.get("fields", [])
+        for row in rows_valid:
+            ws.append([row.get(f["key"]) for f in fields_def])
+        wb.save(target)
+    except Exception as e:  # noqa: BLE001
+        return f"追加失败：{e}"
+    return f"已追加 {len(rows_valid)} 行到：{target}（原文件已更新）"
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@
 import asyncio
 import os
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # formpilot/
 sys.path.insert(0, HERE)
@@ -28,13 +29,25 @@ def _text(result) -> str:
     return ""
 
 
+def _row_count(path: str) -> int:
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    return wb.active.max_row  # 含表头
+
+
 async def main() -> None:
     mcp = srv.mcp
 
-    # 1) 工具清单：三件套齐全
+    # 1) 工具清单：四件套齐全
     tools = await mcp.list_tools()  # 返回 list[Tool]
     names = {t.name for t in tools}
-    assert {"list_templates", "fill_form", "create_custom_table"} <= names, names
+    assert {
+        "list_templates",
+        "fill_form",
+        "create_custom_table",
+        "append_rows",
+    } <= names, names
     print("PASS list_tools:", sorted(names))
 
     # 2) 列模板
@@ -84,6 +97,34 @@ async def main() -> None:
     out = _text(res)
     assert "找不到模板" in out, out
     print("PASS error_handling:", out)
+
+    # 6) 追加新行：在已有 Excel 上追加，不重生成
+    from src.adapters import get_adapter
+    from src.core import schema as _schema
+
+    tmpl = _schema.load_template("jiji_discipline")
+    with tempfile.TemporaryDirectory() as td:
+        seed = get_adapter("excel").export(
+            tmpl,
+            [{"class_name": "高一(3)班", "date": "2026-07-24", "reason": "眼保健操未做", "deduct": 2}],
+            td,
+        )
+        before = _row_count(seed)
+        res = await mcp.call_tool(
+            "append_rows",
+            {
+                "template_id": "jiji_discipline",
+                "fields": [
+                    {"class_name": "高一(9)班", "date": "2026-07-24", "reason": "未佩戴校牌", "deduct": 1},
+                    {"class_name": "高一(2)班", "date": "2026-07-24", "reason": "迟到", "deduct": 2},
+                ],
+                "file_path": seed,
+            },
+        )
+        out = _text(res)
+        after = _row_count(seed)
+        assert out.startswith("已追加") and after == before + 2, out
+        print("PASS append_rows:", out)
 
     print("\nALL MCP DEPLOY TESTS PASSED ✅")
 
