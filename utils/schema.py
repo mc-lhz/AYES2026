@@ -9,7 +9,7 @@ import json
 import os
 from typing import Any
 
-TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "templates")
+TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
 
 
 def _load_one(path: str) -> dict:

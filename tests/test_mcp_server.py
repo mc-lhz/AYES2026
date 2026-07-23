@@ -99,8 +99,8 @@ async def main() -> None:
     print("PASS error_handling:", out)
 
     # 6) 追加新行：在已有 Excel 上追加，不重生成
-    from src.adapters import get_adapter
-    from src.core import schema as _schema
+    from utils.adapters import get_adapter
+    from utils import schema as _schema
 
     tmpl = _schema.load_template("jiji_discipline")
     with tempfile.TemporaryDirectory() as td:

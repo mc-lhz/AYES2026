@@ -9,8 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
-from src.adapters import get_adapter
-from src.core import schema, validator
+from utils.adapters import get_adapter
+from utils import schema, validator
 
 
 def test_flow() -> str:

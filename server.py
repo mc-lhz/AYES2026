@@ -38,10 +38,11 @@ if not sys.stdout.isatty():
 # 预导入 openpyxl：在 MCP 事件循环启动【之前】完成，避免工具调用期间（事件循环内）
 # 惰性 import 触发死锁/卡死（实测 stdio 子进程在工具执行中 import openpyxl 会挂起）。
 import openpyxl  # noqa: F401
+from openpyxl import load_workbook  # 同上：模块级预导入，避免事件循环内惰性 import
 
 from mcp.server.fastmcp import FastMCP
-from src.adapters import get_adapter
-from src.core import schema, validator
+from utils.adapters import get_adapter
+from utils import schema, validator
 
 OUTPUT_DIR = os.path.join(HERE, "samples", "outputs")
 
@@ -198,8 +199,6 @@ def append_rows(
     if not ok:
         return "校验未通过：\n" + "\n".join(errors)
     try:
-        from openpyxl import load_workbook
-
         wb = load_workbook(target)
         ws = wb.active
         fields_def = tmpl.get("fields", [])

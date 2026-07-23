@@ -23,7 +23,7 @@ FormPilot 把这件事变成三步走：
 
 - 它**不自己理解语言**——理解语言是宿主 AI 干的事（TRAE / Cursor 背后的大模型）。
 - 它**只做两件事**：① 按模板校验字段（类型 / 必填 / 最小值 / 计算字段）；② 把校验过的数据导出成文件。
-- 加一张新部门的表 = 在 `src/templates/` 加一个 JSON 文件，**不改任何代码**。
+- 加一张新部门的表 = 在 `utils/templates/` 加一个 JSON 文件，**不改任何代码**。
 
 ---
 
@@ -118,7 +118,7 @@ python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_
 
 ### 2) 加一张新表（最常见任务，给认领部门的人）
 
-在 `src/templates/` 新建一个 JSON，照抄下面结构：
+在 `utils/templates/` 新建一个 JSON，照抄下面结构：
 
 ```json
 {
@@ -142,7 +142,7 @@ python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_
 
 ### 3) 加一个适配器（给认领格式的人）
 
-继承 `src/adapters/base.py` 的 `Adapter`，实现 `export()`，然后在 `adapters/__init__.py` 里 `register("名字", 你的类)`。参照 `excel.py` 即可。
+继承 `utils/adapters.py` 的 `Adapter`，实现 `export()`，然后在 `utils/adapters.py` 末尾 `register("名字", 你的类)`。参照文件里的 `ExcelAdapter` 即可。
 
 - 当前已注册：`excel`（✅ 完成）
 - 待实现 stub：`word` / `pdf` / `online` / `wenjuan`
