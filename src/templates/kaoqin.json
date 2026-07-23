@@ -1,0 +1,15 @@
+{
+  "id": "kaoqin",
+  "name": "考勤表",
+  "department": "组织部",
+  "description": "班级考勤记录，每行一名学生。支持多行批量生成（list[dict]）。",
+  "adapter": "excel",
+  "output_filename": "考勤表",
+  "fields": [
+    {"key": "name", "label": "姓名", "type": "string", "required": true},
+    {"key": "class_name", "label": "班级", "type": "string", "required": true},
+    {"key": "late", "label": "迟到次数", "type": "integer", "default": 0, "min": 0},
+    {"key": "early", "label": "早退次数", "type": "integer", "default": 0, "min": 0},
+    {"key": "leave_days", "label": "请假天数", "type": "integer", "default": 0, "min": 0}
+  ]
+}

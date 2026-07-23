@@ -15,9 +15,10 @@ class Adapter:
     def export(self, template: dict, values: dict, output_dir: str) -> str:
         raise NotImplementedError
 
-    def render_filename(self, template: dict, values: dict) -> str:
+    def render_filename(self, template: dict, rows: list) -> str:
         import re
 
+        values = rows[0] if rows else {}
         name = template.get(
             "output_filename", f"{template.get('name', 'output')}.{self.format}"
         )

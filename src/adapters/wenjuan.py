@@ -11,7 +11,7 @@ from .base import Adapter, register
 class WenjuanAdapter(Adapter):
     format = "wenjuan"
 
-    def export(self, template: dict, values: dict, output_dir: str) -> str:
+    def export(self, template: dict, rows: list, output_dir: str) -> str:
         raise NotImplementedError(
             "问卷星适配器待实现：生成可批量导入的题目模板（API 收费需申请）"
         )

@@ -1,4 +1,9 @@
-"""字段校验层。类型 / 必填 / 默认值 / 最小值 / 计算字段。"""
+"""字段校验层。类型 / 必填 / 默认值 / 最小值 / 计算字段。
+
+支持两种入口：
+  - validate(template, fields)       单条（返回 (ok, dict, errors)）
+  - validate_rows(template, rows)    多行（返回 (ok, list[dict], errors)，错误带行号）
+"""
 from __future__ import annotations
 
 from typing import Any, Tuple
@@ -25,11 +30,8 @@ def _compute(expr: str, values: dict) -> Any:
     return eval(expr, {"__builtins__": {}}, dict(values))
 
 
-def validate(template: dict, fields: dict) -> Tuple[bool, dict, list[str]]:
-    """校验并归一化字段。
-
-    返回 (ok, values, errors)。values 含默认值与计算字段。
-    """
+def _validate_row(template: dict, fields: dict) -> Tuple[bool, dict, list[str]]:
+    """校验并归一化单行字段，返回 (ok, values, errors)。"""
     errors: list[str] = []
     values: dict = {}
     for f in template.get("fields", []):
@@ -59,7 +61,33 @@ def validate(template: dict, fields: dict) -> Tuple[bool, dict, list[str]]:
         if "computed" in f:
             try:
                 values[f["key"]] = _compute(f["computed"], values)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(f"计算字段「{f.get('label', f['key'])}」失败：{e}")
-    ok = len(errors) == 0
-    return ok, values, errors
+    return len(errors) == 0, values, errors
+
+
+def validate(template: dict, fields: dict) -> Tuple[bool, dict, list[str]]:
+    """单条校验（兼容旧调用）。"""
+    return _validate_row(template, fields)
+
+
+def validate_rows(template: dict, rows: list) -> Tuple[bool, list[dict], list[str]]:
+    """多行校验。每行独立校验，错误带行号。
+
+    返回 (ok, values_list, errors)。values_list 为每行归一化后的字段字典。
+    """
+    ok_all = True
+    values_list: list[dict] = []
+    errors: list[str] = []
+    for i, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            ok_all = False
+            errors.append(f"第 {i} 行不是对象(dict)，已跳过")
+            continue
+        ok, vals, errs = _validate_row(template, row)
+        if not ok:
+            ok_all = False
+            for e in errs:
+                errors.append(f"第 {i} 行：{e}")
+        values_list.append(vals)
+    return ok_all, values_list, errors

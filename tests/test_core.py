@@ -1,4 +1,7 @@
-"""FormPilot 冒烟测试：加载 → 校验（含计算字段） → 导出 xlsx → 读回验证。"""
+"""FormPilot 冒烟测试：加载 → 校验（含计算字段） → 导出 xlsx → 读回验证。
+
+覆盖单条与多行（批量生成整张表）两条路径。
+"""
 import os
 import sys
 
@@ -23,10 +26,10 @@ def test_flow() -> str:
     assert ok, errors
     assert values["points"] == 17, values  # 5*3 + 2*1
 
-    # 3) 导出
+    # 3) 导出（单条包成 list 以统一接口）
     adapter = get_adapter(tmpl["adapter"])
     out = os.path.join(ROOT, "samples", "outputs")
-    path = adapter.export(tmpl, values, out)
+    path = adapter.export(tmpl, [values], out)
     assert os.path.exists(path), path
 
     # 4) 读回验证
@@ -38,6 +41,34 @@ def test_flow() -> str:
     return path
 
 
+def test_multiline() -> str:
+    """多行（批量生成整张表）端到端验证。"""
+    tmpl = schema.load_template("tiyu_saicheng")
+    rows = [
+        {"class_name": "高一(1)班", "wins": 5, "draws": 2, "losses": 1},
+        {"class_name": "高一(2)班", "wins": 3, "draws": 3, "losses": 2},
+        {"class_name": "高一(3)班", "wins": 4, "draws": 1, "losses": 3},
+    ]
+    ok, vals, errors = validator.validate_rows(tmpl, rows)
+    assert ok, errors
+    assert vals[0]["points"] == 17 and vals[2]["points"] == 13, vals  # 4*3+1=13
+
+    adapter = get_adapter(tmpl["adapter"])
+    out = os.path.join(ROOT, "samples", "outputs")
+    path = adapter.export(tmpl, vals, out)
+    assert os.path.exists(path), path
+
+    from openpyxl import load_workbook
+
+    wb = load_workbook(path)
+    sheet_rows = list(wb.active.iter_rows(values_only=True))
+    assert len(sheet_rows) == 4, sheet_rows  # 1 表头 + 3 数据
+    assert sheet_rows[1][0] == "高一(1)班" and sheet_rows[3][0] == "高一(3)班", sheet_rows
+    return path
+
+
 if __name__ == "__main__":
-    p = test_flow()
-    print("PASS:", p)
+    p1 = test_flow()
+    p2 = test_multiline()
+    print("PASS single:", p1)
+    print("PASS multiline:", p2)

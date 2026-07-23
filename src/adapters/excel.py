@@ -10,7 +10,7 @@ from .base import Adapter, register
 class ExcelAdapter(Adapter):
     format = "xlsx"
 
-    def export(self, template: dict, values: dict, output_dir: str) -> str:
+    def export(self, template: dict, rows: list, output_dir: str) -> str:
         from openpyxl import Workbook
 
         os.makedirs(output_dir, exist_ok=True)
@@ -20,9 +20,10 @@ class ExcelAdapter(Adapter):
         fields = template.get("fields", [])
         # 表头：标签
         ws.append([f.get("label", f["key"]) for f in fields])
-        # 数据行：值
-        ws.append([values.get(f["key"]) for f in fields])
-        filename = self.render_filename(template, values)
+        # 数据行：每行一条记录（支持多行批量生成整张表）
+        for row in rows:
+            ws.append([row.get(f["key"]) for f in fields])
+        filename = self.render_filename(template, rows)
         if not filename.endswith(".xlsx"):
             filename += ".xlsx"
         path = os.path.join(output_dir, filename)

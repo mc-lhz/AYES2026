@@ -64,6 +64,7 @@ FormPilot 把这件事变成三步走：
 > ```
 > 体育部赛程积分表 (tiyu_saicheng, excel)
 > 文艺部活动报名表 (wenyi_baoming, excel)
+> 考勤表 (kaoqin, excel)
 > ```
 
 ### 第 2 步：说"帮我填"
@@ -73,6 +74,12 @@ FormPilot 把这件事变成三步走：
 > AI 调 `fill_form('tiyu_saicheng', {class_name, wins, draws, losses})`  
 > → FormPilot 校验（自动算出 points=17）→ 导出  
 > → 返回：`已生成文件：…/samples/outputs/体育部_赛程积分表.xlsx`
+
+**批量生成整张表（多行）**：`fields` 也能传 `list[dict]`，每个元素一行。例如考勤表一次录 30 人：
+
+> 你：「按 kaoqin 填考勤表，[张三 高一(1)班 迟到2 请假1, 李四 高一(1)班 早退1, 王五 高一(2)班 迟到1 请假2]」
+>
+> AI 调 `fill_form('kaoqin', [ {...}, {...}, {...} ])` → 一次导出 3 行（甚至 30 行）的 `考勤表.xlsx`
 
 **全程你只动了嘴，没开 Excel、没手敲。**
 
@@ -87,6 +94,8 @@ FormPilot 把这件事变成三步走：
 python tests/test_core.py
 # 直接调工具函数看效果
 python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_form('tiyu_saicheng', {'class_name':'高一(3)班','wins':5,'draws':2,'losses':1}))"
+# 多行（批量生成整张表）：传 list[dict]
+python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_form('kaoqin', [{'name':'张三','class_name':'高一(1)班','late':2,'leave_days':1},{'name':'李四','class_name':'高一(1)班','early':1}]))"
 ```
 
 ### 2) 加一张新表（最常见任务，给认领部门的人）
@@ -124,10 +133,12 @@ python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_
 
 ## 五、已验证（本次实测输出）
 
-- `test_core.py` → **PASS**
-- `list_templates()` → 返回 2 个模板
-- `fill_form('tiyu_saicheng', ...)` → 生成 `体育部_赛程积分表.xlsx`，`points` 正确算出 17
-- `samples/outputs/` 已含：`体育部_赛程积分表.xlsx` + `文艺部_报名_张三.xlsx`
+- `test_core.py` → **PASS**（含多行用例 `test_multiline`）
+- `list_templates()` → 返回 3 个模板（新增 `kaoqin` 考勤表）
+- `fill_form` 单行 `dict` **与** 多行 `list[dict]` 均验证通过
+- `fill_form('tiyu_saicheng', ...)` 单条 → `points` 正确算出 17
+- `fill_form('kaoqin', 多行)` → 生成 `考勤表.xlsx`（共 N 行数据）
+- `samples/outputs/` 已含：`体育部_赛程积分表.xlsx` + `文艺部_报名_赵六.xlsx` + `考勤表.xlsx`
 
 ---
 

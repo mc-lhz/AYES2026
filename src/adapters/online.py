@@ -7,7 +7,7 @@ from .base import Adapter, register
 class OnlineAdapter(Adapter):
     format = "online"
 
-    def export(self, template: dict, values: dict, output_dir: str) -> str:
+    def export(self, template: dict, rows: list, output_dir: str) -> str:
         raise NotImplementedError("在线表格适配器待实现：按平台 API / 导入格式推送")
 
 

@@ -7,7 +7,7 @@ from .base import Adapter, register
 class WordAdapter(Adapter):
     format = "docx"
 
-    def export(self, template: dict, values: dict, output_dir: str) -> str:
+    def export(self, template: dict, rows: list, output_dir: str) -> str:
         raise NotImplementedError(
             "Word 适配器待实现：用 python-docx 生成 .docx（审批单 / 通知回执）"
         )
