@@ -3,9 +3,8 @@
 每个导出格式一个适配器（Excel / Word / PDF / 在线 / 问卷星）。
 新增适配器：继承 Adapter，实现 export()，并在本文件底部 register()。
 
-注意：仅 openpyxl 是当前已装依赖，故在模块级预导入（同时规避 stdio 事件循环内
-惰性 import 卡死）；Word/PDF 依赖（python-docx / reportlab）尚未引入，其适配器
-保持 stub，在 export() 内才尝试 import（或维持 NotImplementedError）。
+注意：openpyxl 与 python-docx 均为已装依赖，故在模块级预导入（同时规避 stdio
+事件循环内惰性 import 卡死）；PDF 依赖（reportlab）尚未引入，其适配器保持 stub。
 """
 from __future__ import annotations
 
@@ -19,6 +18,12 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
+
+import docx  # 已装依赖（python-docx），模块级预导入，避免 stdio 事件循环内惰性 import 卡死
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.shared import Pt
 
 # ---- 样式常量（学生会报表观感） ----
 HEADER_FILL = PatternFill("solid", fgColor="185FA5")
@@ -90,6 +95,25 @@ def excel_value(field: dict, raw: Any) -> Any:
 
 def number_format_for(ftype: str) -> str | None:
     return {"integer": "0", "number": "0.00", "date": _DATE_FMT}.get(ftype)
+
+
+def _set_eastasia(rpr, font: str) -> None:
+    """给 run/style 的 rPr 设置 w:eastAsia，使中文用指定字体渲染。"""
+    rfonts = rpr.get_or_add_rFonts()
+    rfonts.set(qn("w:eastAsia"), font)
+
+
+def _docx_value(field: dict, raw: Any) -> str:
+    """转成 Word 单元格里展示的文本（日期→YYYY-MM-DD，布尔→是/否，空→''）。"""
+    if raw is None:
+        return ""
+    val = excel_value(field, raw)
+    ftype = field.get("type", "string")
+    if ftype == "boolean":
+        return "是" if val else "否"
+    if ftype == "date" and hasattr(val, "strftime"):
+        return val.strftime("%Y-%m-%d")
+    return str(val)
 
 
 def _cjk_width(s: str) -> int:
@@ -221,6 +245,64 @@ class WordAdapter(Adapter):
         raise NotImplementedError(
             "Word 适配器待实现：用 python-docx 生成 .docx（审批单 / 通知回执）"
         )
+
+
+class WordAdapter(Adapter):
+    format = "docx"
+
+    def export(self, template: dict, rows: list, output_dir: str) -> str:
+        os.makedirs(output_dir, exist_ok=True)
+        fields = template.get("fields", [])
+        doc = Document()
+
+        # 默认中文字体（宋体）；标题用黑体。python-docx 默认西文字体不渲染中文，
+        # 必须同时设置 rFonts 的 w:eastAsia。
+        normal = doc.styles["Normal"]
+        normal.font.name = "宋体"
+        normal.font.size = Pt(11)
+        _set_eastasia(normal.element.get_or_add_rPr(), "宋体")
+
+        # 标题（居中、加粗、黑体）
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = p.add_run(template.get("name") or "表单")
+        run.bold = True
+        run.font.size = Pt(16)
+        _set_eastasia(run._element.get_or_add_rPr(), "黑体")
+
+        if len(rows) <= 1:
+            # 单条记录：行政审批单 / 回执样式（标签 | 值 两列）
+            table = doc.add_table(rows=0, cols=2)
+            table.style = "Table Grid"
+            record = rows[0] if rows else {}
+            for f in fields:
+                cells = table.add_row().cells
+                lr = cells[0].paragraphs[0].add_run(f.get("label", f["key"]))
+                lr.bold = True
+                _set_eastasia(lr._element.get_or_add_rPr(), "宋体")
+                vr = cells[1].paragraphs[0].add_run(_docx_value(f, record.get(f["key"])))
+                _set_eastasia(vr._element.get_or_add_rPr(), "宋体")
+        else:
+            # 多条记录：表头 + 数据行的标准表格（名单 / 批量回执）
+            table = doc.add_table(rows=1, cols=max(len(fields), 1))
+            table.style = "Table Grid"
+            hdr = table.rows[0].cells
+            for i, f in enumerate(fields):
+                run = hdr[i].paragraphs[0].add_run(f.get("label", f["key"]))
+                run.bold = True
+                _set_eastasia(run._element.get_or_add_rPr(), "宋体")
+            for record in rows:
+                cells = table.add_row().cells
+                for i, f in enumerate(fields):
+                    run = cells[i].paragraphs[0].add_run(_docx_value(f, record.get(f["key"])))
+                    _set_eastasia(run._element.get_or_add_rPr(), "宋体")
+
+        filename = self.render_filename(template, rows)
+        if not filename.endswith(".docx"):
+            filename += ".docx"
+        path = os.path.join(output_dir, filename)
+        doc.save(path)
+        return path
 
 
 register("word", WordAdapter)

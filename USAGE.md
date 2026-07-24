@@ -144,8 +144,8 @@ python -c "import sys; sys.path.insert(0,'.'); import server; print(server.fill_
 
 继承 `utils/adapters.py` 的 `Adapter`，实现 `export()`，然后在 `utils/adapters.py` 末尾 `register("名字", 你的类)`。参照文件里的 `ExcelAdapter` 即可。
 
-- 当前已注册：`excel`（✅ 完成）
-- 待实现 stub：`word` / `pdf` / `online` / `wenjuan`
+- 当前已注册：`excel`（✅ 完成）、`word`（✅ 完成，python-docx：单条=审批单/回执，多条=表格式名单）
+- 待实现 stub：`pdf` / `online` / `wenjuan`
 
 ---
 
