@@ -1,0 +1,28 @@
+<html>
+  <head>
+    <title>Index</title>
+    <script src="/static/template_preview.js"></script>
+    
+  </head>
+  <body>
+    <button id="preview-btn">test</button>
+    <div id="preview-container"></div>
+
+    <script>
+      function testPreview() {
+        fetch('/api/templates/operation?operation=get&template_name=bangong_reimburse.json')
+          .then(response => response.json())
+          .then(data => {
+            console.log(data);
+            document.getElementById("preview-container").innerHTML = renderTemplatePreview(data["template"]);
+          });
+      }
+
+    </script>
+    <script>
+      document.getElementById("preview-btn").addEventListener("click", function() {
+        testPreview();
+      });
+    </script>
+  </body>
+</html>

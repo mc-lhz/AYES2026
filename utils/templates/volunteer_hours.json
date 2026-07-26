@@ -1,0 +1,15 @@
+{
+  "id": "volunteer_hours",
+  "name": "志愿时长记录",
+  "department": "学生会",
+  "description": "中招志愿服务时长登记。每行一名志愿者的单次服务记录，支持多行批量生成（list[dict]）。",
+  "adapter": "excel",
+  "output_filename": "志愿时长记录",
+  "fields": [
+    {"key": "activity",   "label": "活动名称",   "type": "string", "required": true},
+    {"key": "hours",      "label": "时长(小时)", "type": "number", "required": true, "min": 0},
+    {"key": "class_name", "label": "班级",       "type": "string", "required": true},
+    {"key": "name",       "label": "姓名",       "type": "string", "required": true},
+    {"key": "note",       "label": "备注",       "type": "string", "required": false}
+  ]
+}

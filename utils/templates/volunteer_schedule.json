@@ -1,0 +1,17 @@
+{
+  "id": "volunteer_schedule",
+  "name": "志愿者排班表",
+  "department": "学生会",
+  "description": "中招志愿服务排班登记。每行一条排班记录（日期+时段+班级+姓名+任务+联系方式），支持多行批量生成（list[dict]），可经 FormPilot 一键导出 Excel。",
+  "adapter": "excel",
+  "output_filename": "志愿者排班表",
+  "fields": [
+    {"key": "date",       "label": "日期",         "type": "string", "required": true},
+    {"key": "time_slot",  "label": "时段",         "type": "string", "required": true},
+    {"key": "class_name", "label": "班级",         "type": "string", "required": true},
+    {"key": "name",       "label": "姓名",         "type": "string", "required": true},
+    {"key": "task",       "label": "任务/工作内容", "type": "string", "required": true},
+    {"key": "phone",      "label": "联系电话",      "type": "string", "required": false},
+    {"key": "note",       "label": "备注",         "type": "string", "required": false}
+  ]
+}
