@@ -28,8 +28,8 @@ FormPilot 自带可复用的模板库，在宿主Agent中，以自然语言即�
 
 2.1系统工程流程与项目结构
 
-![image1](图文强FormPilot招标书——达特茅斯_images/image1.png)
-![image3](图文强FormPilot招标书——达特茅斯_images/image3.png)
+![image1](images/image1.png)
+![image3](images/image3.png)
 
 2.2服务内容及对应技术 
 
@@ -99,20 +99,20 @@ MCP 运行时与模板管理前端/后端职责清晰、彼此解耦：管理端
 
 2.4.1 根据模版生成表格
 
-![image4](图文强FormPilot招标书——达特茅斯_images/image4.png)
+![image4](images/image4.png)
 
 2.4.2宿主Agent自动生成模版
 
-![image5](图文强FormPilot招标书——达特茅斯_images/image5.png)
-![image6](图文强FormPilot招标书——达特茅斯_images/image6.png)
+![image5](images/image5.png)
+![image6](images/image6.png)
 
 2.4.3 模版智能推荐
 
-![image7](图文强FormPilot招标书——达特茅斯_images/image7.png)
+![image7](images/image7.png)
 
 2.4.4模版管理页面
 
-![image8](图文强FormPilot招标书——达特茅斯_images/image8.png)
+![image8](images/image8.png)
 
 ## 三、产品效益分析
 
@@ -188,7 +188,7 @@ ChatExcel（酷表）是由上海元空酷表科技有限公司依托北京大�
 
 输入侧支持问卷星CSV、OCR多模态导入数据，输出侧新增Word、PDF、SVG等文件格式，迎合问卷调查、活动流程设计等多种办公场景；建立全流程数据加密机制，严防用户文件外泄，切实保障用户隐私。
 
-![image9](图文强FormPilot招标书——达特茅斯_images/image9.png)
+![image9](images/image9.png)
 
 ## 五、总结
 
