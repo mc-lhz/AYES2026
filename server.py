@@ -6,6 +6,7 @@
   - fill_form(...):          按预设模板填表并导出（生成新文件，带标题/表头样式/冻结/筛选）
   - create_custom_table(...):当内容不符合任何预设时，模型用 JSON 自定义/修改表格并导出
   - append_rows(...):        向已存在的 Excel 文件追加新行（按表头定位列，事后补录）
+  - suggest_template(...):   自然语言描述需求 → BM25 推荐最相关模板（RAG-lite）
 
 LLM 由宿主 Agent 调用；本服务只做 Schema 校验 + 适配器导出（零迁移、无服务器）。
 """
@@ -43,7 +44,7 @@ from openpyxl import load_workbook  # 同上：模块级预导入，避免事件
 
 from mcp.server.fastmcp import FastMCP
 from utils.adapters import get_adapter, excel_value, number_format_for
-from utils import schema, validator
+from utils import schema, validator, retrievers
 import json
 
 OUTPUT_DIR = os.path.join(HERE, "samples", "outputs")
@@ -289,6 +290,33 @@ def append_rows(
     except Exception as e:  # noqa: BLE001
         return f"追加失败：{e}"
     return f"已追加 {len(rows_valid)} 行到：{target}（原文件已更新）"
+
+
+@mcp.tool()
+def suggest_template(need: str, top_k: int = 3) -> list:
+    """用户用自然语言描述需求，自动推荐最相关的表单模板（RAG-lite / BM25 关键词检索）。
+
+    对模板元数据（名称 / 部门 / 描述 / 字段名）做 BM25 打分排序：零依赖、零 token 成本、
+    纯本地运行，契合 local-first 隐私合规。推荐结果交由宿主 Agent 与用户确认后，
+    再调用 fill_form / create_custom_table 落表。
+
+    Args:
+        need: 自然语言需求，如「我要做个中招志愿者排班表」「统计一下志愿时长」。
+        top_k: 返回模板数量上限，默认 3。
+    Returns:
+        相关模板精简清单（id / name / department / description），按相关度降序。
+    """
+    full = [t for t in (schema.load_template(t["id"]) for t in schema.list_templates()) if t]
+    ranked = retrievers.suggest(need, full, top_k=top_k)
+    return [
+        {
+            "id": t.get("id"),
+            "name": t.get("name"),
+            "department": t.get("department"),
+            "description": t.get("description", ""),
+        }
+        for t in ranked
+    ]
 
 
 @mcp.tool()
