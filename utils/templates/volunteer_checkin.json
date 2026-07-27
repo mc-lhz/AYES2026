@@ -1,0 +1,15 @@
+{
+  "id": "volunteer_checkin",
+  "name": "志愿者签到表",
+  "department": "学生会",
+  "description": "志愿者活动签到登记，记录工作时段、签到签退时间与本人签名",
+  "adapter": "excel",
+  "output_filename": "志愿者签到表",
+  "fields": [
+    {"key": "work_shift", "label": "工作时段", "type": "string", "required": true},
+    {"key": "name", "label": "姓名", "type": "string", "required": true},
+    {"key": "check_in_time", "label": "签到时间", "type": "string", "required": true},
+    {"key": "check_out_time", "label": "签退时间", "type": "string", "required": false},
+    {"key": "signature", "label": "本人签名", "type": "string", "required": false}
+  ]
+}

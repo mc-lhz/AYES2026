@@ -1,619 +1,362 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; style-src 'self' 'unsafe-inline' https: data:; img-src 'self' https: data: blob:; font-src 'self' https: data:; media-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; frame-src 'self' https: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self';"><script>(function(){try{void sessionStorage}catch(e){var n={getItem:function(){return null},setItem:function(){},removeItem:function(){},clear:function(){},key:function(){return null},length:0};try{Object.defineProperties(window,{localStorage:{value:n,writable:false,configurable:false},sessionStorage:{value:n,writable:false,configurable:false}})}catch(e2){window.localStorage=n;window.sessionStorage=n}}})();</script><script>(function(){document.addEventListener("click",function(e){var t=e.target;if(!t)return;var a=t.closest&&t.closest("a");if(!a)return;var h=a.getAttribute("href");if(!h||h.charAt(0)!="#"||h==="#")return;e.preventDefault();e.stopPropagation();var el=document.querySelector(h);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});try{history.replaceState(null,"",h);}catch(_){}});})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FormPilot 模板管理</title>
-<script src="/static/template_preview.js"></script>
+<title>FormPilot 模板控制台</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --text: #1f2937;
-    --text-secondary: #6b7280;
-    --text-tertiary: #9ca3af;
-    --border: #e5e7eb;
-    --border-strong: #d1d5db;
-    --success: #10b981;
-    --success-bg: #ecfdf5;
-    --error: #ef4444;
-    --error-bg: #fef2f2;
-    --warning: #f59e0b;
-    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-lg: 0 8px 24px rgba(0,0,0,0.1);
-    --radius: 10px;
+  :root{
+    --bg:#eef1f6;--card:#fff;--line:#e4e7ee;--line-2:#d4d8e2;
+    --text:#1f2329;--text-2:#646a73;--text-3:#9aa0aa;
+    --primary:#2f6bff;--primary-2:#5b8cff;--primary-soft:#eaf1ff;
+    --green:#18a058;--green-soft:#e6f7ed;
+    --radius:12px;
+    --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,Arial,sans-serif;
   }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
-    padding: 32px 20px 48px;
-    -webkit-font-smoothing: antialiased;
-  }
-  .container { max-width: 880px; margin: 0 auto; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);color:var(--text);background:var(--bg);font-size:14px;line-height:1.6;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-  /* ---- Header ---- */
-  .header { margin-bottom: 24px; }
-  .header-top {
-    display: flex; align-items: center; gap: 12px;
-    margin-bottom: 14px; flex-wrap: wrap;
-  }
-  .logo {
-    width: 38px; height: 38px;
-    background: linear-gradient(135deg, #2563eb, #3b82f6);
-    border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 700; font-size: 19px;
-    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
-  }
-  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-  .local-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--success-bg);
-    color: var(--success);
-    font-size: 12px; font-weight: 600;
-    padding: 4px 11px;
-    border-radius: 20px;
-    border: 1px solid #a7f3d0;
-  }
-  .local-badge::before {
-    content: ""; width: 6px; height: 6px;
-    background: var(--success); border-radius: 50%;
-    box-shadow: 0 0 0 3px rgba(16,185,129,0.2);
-  }
-  .info-banner {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-left: 3px solid var(--primary);
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-size: 14px;
-    color: #1e40af;
-    display: flex; align-items: flex-start; gap: 10px;
-  }
-  .info-banner svg { flex-shrink: 0; margin-top: 2px; }
+  .topbar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 22px;flex:none}
+  .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--primary-2));display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+  .title{font-size:17px;font-weight:700}
+  .badge{font-size:12px;color:var(--green);background:var(--green-soft);padding:3px 9px;border-radius:18px;font-weight:600}
+  .spacer{flex:1}
+  .srch{display:flex;align-items:center;gap:8px;background:#f3f5f9;border:1px solid var(--line-2);border-radius:9px;padding:6px 12px;min-width:240px}
+  .srch input{border:none;outline:none;background:transparent;flex:1;font-size:13px;color:var(--text)}
+  .topbtn{border:1px solid var(--line-2);background:#fff;color:var(--text-2);border-radius:9px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+  .topbtn:hover{border-color:var(--primary);color:var(--primary)}
+  .topbtn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .topbtn.primary:hover{background:#1f55e0}
 
-  /* ---- Card ---- */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 20px;
-    overflow: hidden;
-  }
-  .card-header {
-    padding: 15px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
-  }
-  .card-title {
-    font-size: 15px; font-weight: 600;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .card-title svg { color: var(--text-secondary); }
-  .card-body { padding: 20px; }
+  .body{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
 
-  /* ---- Upload area ---- */
-  .upload-row {
-    display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap;
-  }
-  .file-wrap { flex: 1; min-width: 240px; position: relative; }
-  .file-input { position: absolute; width: 0; height: 0; opacity: 0; }
-  .file-label {
-    display: flex; align-items: center; gap: 10px;
-    height: 42px; padding: 0 14px;
-    border: 1.5px dashed var(--border-strong);
-    border-radius: 8px; cursor: pointer;
-    background: #fafbfc;
-    font-size: 14px; color: var(--text-secondary);
-    transition: all 0.15s; overflow: hidden;
-  }
-  .file-label:hover { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
-  .file-label.has-file {
-    border-style: solid; border-color: var(--primary);
-    background: #eff6ff; color: var(--text);
-  }
-  .file-label svg { flex-shrink: 0; }
-  .file-label .file-name {
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
-  }
-  .btn {
-    height: 42px; padding: 0 20px;
-    border: none; border-radius: 8px;
-    font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: all 0.15s;
-    display: inline-flex; align-items: center; gap: 8px;
-    font-family: inherit; white-space: nowrap;
-  }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
-  .btn-ghost {
-    background: transparent; color: var(--text-secondary);
-    border: 1px solid var(--border);
-  }
-  .btn-ghost:hover { background: #f3f4f6; color: var(--text); }
-  .btn-danger {
-    background: transparent; color: var(--error);
-    border: 1px solid #fecaca;
-  }
-  .btn-danger:hover { background: var(--error-bg); border-color: #fca5a5; }
-  .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
-  .upload-hint { margin-top: 10px; font-size: 12px; color: var(--text-tertiary); }
-  .upload-hint code {
-    font-family: "SF Mono", "Consolas", "Menlo", monospace;
-    background: #f3f4f6; padding: 1px 6px; border-radius: 3px;
-    color: var(--text-secondary);
-  }
+  /* Sidebar */
+  .side{background:#fff;border-right:1px solid var(--line);padding:16px 12px;overflow-y:auto}
+  .side h4{font-size:12px;color:var(--text-3);font-weight:600;padding:6px 8px;letter-spacing:.5px}
+  .nav{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+  .nav .item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--text-2);font-size:13.5px}
+  .nav .item:hover{background:#f5f7fb}
+  .nav .item.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+  .nav .item .c{margin-left:auto;font-size:11px;background:#eef1f6;color:var(--text-3);border-radius:10px;padding:1px 8px}
+  .nav .item.active .c{background:#fff;color:var(--primary)}
 
-  /* ---- Toolbar ---- */
-  .toolbar { display: flex; align-items: center; gap: 10px; }
-  .count-pill {
-    font-size: 12px; color: var(--text-secondary);
-    background: #f3f4f6; padding: 3px 10px; border-radius: 20px;
-  }
+  /* Middle list */
+  .main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+  .main-head{padding:16px 20px 8px;display:flex;align-items:center;gap:12px}
+  .main-head h3{font-size:15px;font-weight:700}
+  .main-head .cnt{font-size:12px;color:var(--text-3);background:#fff;border:1px solid var(--line-2);border-radius:16px;padding:3px 10px}
+  .list{flex:1;overflow-y:auto;padding:6px 16px 16px;display:flex;flex-direction:column;gap:10px}
+  .row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s}
+  .row:hover{border-color:#c6d0e6}
+  .row.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+  .row .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:17px;flex:none}
+  .row .nm{font-weight:600;font-size:14px}
+  .row .sub{font-size:11.5px;color:var(--text-3)}
+  .row .arrow{margin-left:auto;color:var(--text-3)}
+  .empty{text-align:center;color:var(--text-3);padding:60px 20px}
+  .empty .big{font-size:44px;opacity:.3;margin-bottom:10px}
 
-  /* ---- Template list ---- */
-  .tpl-list { display: flex; flex-direction: column; gap: 10px; }
-  .tpl-item {
-    border: 1px solid var(--border);
-    border-radius: 8px; overflow: hidden;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .tpl-item:hover { border-color: var(--border-strong); }
-  .tpl-item.open { box-shadow: var(--shadow-lg); border-color: var(--primary); }
-  .tpl-row {
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px 16px; cursor: pointer;
-  }
-  .tpl-chevron {
-    width: 16px; height: 16px; color: var(--text-tertiary);
-    transition: transform 0.2s; flex-shrink: 0;
-  }
-  .tpl-item.open .tpl-chevron { transform: rotate(90deg); color: var(--primary); }
-  .tpl-main {
-    flex: 1; min-width: 0;
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  }
-  .tpl-name { font-weight: 600; font-size: 14px; }
-  .tpl-id {
-    font-family: "SF Mono", "Consolas", "Menlo", monospace;
-    font-size: 12px; color: var(--text-tertiary);
-    background: #f3f4f6; padding: 2px 8px; border-radius: 4px;
-  }
-  .tpl-adapter {
-    font-size: 12px; color: var(--primary);
-    background: #eff6ff; padding: 2px 8px; border-radius: 4px;
-  }
-  .tpl-adapter.none { color: var(--text-tertiary); background: #f3f4f6; }
-  .tpl-fields-count { font-size: 12px; color: var(--text-secondary); }
-  .tpl-detail {
-    display: none;
-    padding: 0 16px 16px 44px;
-    border-top: 1px solid var(--border);
-    background: #fafbfc;
-  }
-  .tpl-item.open .tpl-detail { display: block; }
-  .detail-title {
-    font-size: 11px; font-weight: 700;
-    color: var(--text-tertiary);
-    text-transform: uppercase; letter-spacing: 0.6px;
-    margin: 14px 0 8px;
-  }
-  .field-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 6px; overflow: hidden; }
-  .field-table th {
-    text-align: left; padding: 8px 12px;
-    color: var(--text-secondary); font-weight: 600;
-    border-bottom: 1px solid var(--border);
-    background: #f9fafb; font-size: 12px;
-  }
-  .field-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
-  .field-table tr:last-child td { border-bottom: none; }
-  .field-name { font-family: "SF Mono", "Consolas", "Menlo", monospace; font-weight: 500; }
-  .field-type {
-    font-size: 11px; color: var(--text-secondary);
-    background: #f3f4f6; padding: 2px 7px; border-radius: 3px;
-    font-family: "SF Mono", "Consolas", "Menlo", monospace;
-  }
-  .raw-json {
-    margin-top: 4px;
-    background: #1e293b; color: #e2e8f0;
-    border-radius: 6px; padding: 12px 14px;
-    font-family: "SF Mono", "Consolas", "Menlo", monospace;
-    font-size: 12px; line-height: 1.5;
-    overflow-x: auto; max-height: 260px; overflow-y: auto;
-    white-space: pre;
-  }
+  /* Detail panel */
+  .detail{background:#fff;border-left:1px solid var(--line);padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+  .detail .ph{font-size:12px;color:var(--text-3);text-align:center;padding-top:40px}
+  .detail .card2{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .detail .dt-name{font-size:17px;font-weight:700;margin-bottom:4px}
+  .detail .dt-cat{font-size:12px;color:var(--text-3)}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--text-2)}
+  .kv .v{font-weight:600}
+  .fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .fields .tag{font-size:11.5px;background:#f3f5f9;color:var(--text-2);padding:3px 9px;border-radius:6px}
+  .jsonbox{background:#0f1729;color:#cfe3ff;border-radius:10px;padding:12px;font-family:Consolas,monospace;font-size:12px;max-height:200px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+  .dbtn{border:1px solid var(--line-2);background:#fff;color:var(--text-2);border-radius:9px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;flex:1}
+  .dbtn:hover{border-color:var(--primary);color:var(--primary)}
+  .dbtn.danger:hover{border-color:#ff4d4f;color:#ff4d4f}
+  .drow{display:flex;gap:10px}
 
-  /* ---- Empty / loading / error ---- */
-  .empty { text-align: center; padding: 44px 20px; color: var(--text-tertiary); }
-  .empty-icon { width: 44px; height: 44px; margin: 0 auto 12px; color: var(--border-strong); }
-  .empty .empty-title { font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
-  .empty .empty-desc { font-size: 13px; }
-  .loading { text-align: center; padding: 40px; color: var(--text-secondary); font-size: 14px; }
-  .spinner {
-    width: 24px; height: 24px;
-    border: 3px solid var(--border);
-    border-top-color: var(--primary);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 0 auto 10px;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-20px);background:#1f2329;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:200}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.ok{background:var(--green)} .toast.err{background:#ff4d4f}
+  input[type=file]{display:none}
 
-  /* ---- Toast ---- */
-  .toast-container {
-    position: fixed; top: 20px; right: 20px; z-index: 1000;
-    display: flex; flex-direction: column; gap: 10px;
-    max-width: 380px;
-  }
-  .toast {
-    background: #fff; border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 8px; padding: 12px 16px;
-    box-shadow: var(--shadow-lg); font-size: 14px;
-    display: flex; align-items: flex-start; gap: 10px;
-    animation: slideIn 0.25s ease;
-  }
-  .toast.success { border-left-color: var(--success); }
-  .toast.error { border-left-color: var(--error); }
-  .toast.warning { border-left-color: var(--warning); }
-  .toast.removing { animation: slideOut 0.25s ease forwards; }
-  .toast-icon { flex-shrink: 0; margin-top: 1px; }
-  .toast.success .toast-icon { color: var(--success); }
-  .toast.error .toast-icon { color: var(--error); }
-  .toast.warning .toast-icon { color: var(--warning); }
-  .toast.info .toast-icon { color: var(--primary); }
-  .toast-content { flex: 1; min-width: 0; }
-  .toast-title { font-weight: 600; margin-bottom: 2px; }
-  .toast-msg { color: var(--text-secondary); font-size: 13px; word-break: break-word; }
-  @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-  @keyframes slideOut { to { transform: translateX(120%); opacity: 0; } }
-
-  /* ---- Confirm modal ---- */
-  .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(17,24,39,0.45);
-    display: none; align-items: center; justify-content: center;
-    z-index: 999; backdrop-filter: blur(2px);
-  }
-  .modal-overlay.show { display: flex; animation: fadeIn 0.15s ease; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .modal {
-    background: #fff; border-radius: 12px; padding: 24px;
-    max-width: 420px; width: calc(100% - 40px);
-    box-shadow: var(--shadow-lg);
-    animation: modalIn 0.2s ease;
-  }
-  @keyframes modalIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .modal-title {
-    font-size: 17px; font-weight: 700; margin-bottom: 10px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .modal-title svg { color: var(--error); }
-  .modal-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 20px; }
-  .modal-desc strong { color: var(--text); }
-  .modal-desc code {
-    font-family: "SF Mono", "Consolas", "Menlo", monospace;
-    background: #f3f4f6; padding: 1px 6px; border-radius: 3px;
-    color: var(--text); font-size: 13px;
-  }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-
-  /* ---- Footer ---- */
-  .footer {
-    text-align: center; color: var(--text-tertiary);
-    font-size: 12px; margin-top: 24px;
-    padding-top: 20px; border-top: 1px solid var(--border);
-  }
-  .footer code {
-    font-family: "SF Mono", "Consolas", "Menlo", monospace;
-    background: #f3f4f6; padding: 1px 6px; border-radius: 3px;
-    color: var(--text-secondary);
-  }
-
-  @media (max-width: 600px) {
-    body { padding: 20px 14px 36px; }
-    .upload-row { flex-direction: column; }
-    .tpl-detail { padding-left: 16px; }
-    .field-table { font-size: 12px; }
-    .field-table th, .field-table td { padding: 6px 8px; }
-    .header h1 { font-size: 19px; }
-  }
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:300;opacity:0;pointer-events:none;transition:.2s}
+  .modal-overlay.show{opacity:1;pointer-events:auto}
+  .modal{background:#fff;border-radius:16px;width:90%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;transform:scale(.95);transition:.2s}
+  .modal-overlay.show .modal{transform:scale(1)}
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700}
+  .modal-close{width:28px;height:28px;border-radius:8px;border:none;background:var(--bg);color:var(--text-2);cursor:pointer;font-size:16px}
+  .modal-close:hover{background:var(--line)}
+  .modal-body{padding:20px;overflow-y:auto}
+  .modal-textarea{width:100%;min-height:240px;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:Consolas,monospace;font-size:12px;line-height:1.5;resize:none;outline:none}
+  .modal-textarea:focus{border-color:var(--primary)}
+  .modal-foot{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+  .modal-btn{flex:1;border:1px solid var(--line-2);background:#fff;color:var(--text-2);border-radius:9px;padding:10px;font-size:13px;font-weight:600;cursor:pointer}
+  .modal-btn:hover{border-color:var(--primary);color:var(--primary)}
+  .modal-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .modal-btn.primary:hover{background:#1f55e0}
 </style>
 </head>
 <body>
-<div class="container">
-  <!-- Header -->
-  <div class="header">
-    <div class="header-top">
-      <div class="logo">F</div>
-      <h1>FormPilot 模板管理</h1>
-      <span class="local-badge">本地优先 · 数据不出本机</span>
-    </div>
-    <div class="info-banner">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-      <span>模板上传后，FormPilot 的 MCP 会自动加载，可直接用于填表（零重启）。</span>
-    </div>
+  <div class="topbar">
+    <div class="logo">F</div>
+    <div class="title">FormPilot 模板控制台</div>
+    <div class="badge">本地优先</div>
+    <div class="spacer"></div>
+    <button class="topbtn primary" id="uploadTop">⬆ 上传</button>
+    <button class="topbtn primary" id="generateTop">生成模版</button>
   </div>
 
-  <!-- Upload card -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        上传模板
+  <div class="body">
+    <div class="main">
+      <div class="main-head">
+        <h3 id="mainTitle">模板库</h3>
+        <span class="cnt" id="cnt">0</span>
       </div>
+      <div class="list" id="list"><div class="empty"><div class="big">📂</div><h3>暂无模板</h3><p>点击右上角「上传」</p></div></div>
     </div>
-    <div class="card-body">
-      <div class="upload-row">
-        <div class="file-wrap">
-          <input type="file" id="fileInput" class="file-input" accept=".json">
-          <label for="fileInput" class="file-label" id="fileLabel">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span class="file-name" id="fileName">点击选择 .json 模板文件</span>
-          </label>
-        </div>
-        <button class="btn btn-primary" id="uploadBtn" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-          上传
-        </button>
-      </div>
-      <div class="upload-hint">需为合法 JSON 且包含必填字段 <code>id</code> / <code>name</code> / <code>fields</code>，可选 <code>adapter</code>。上传成功后自动刷新列表。</div>
-    </div>
+
+    <div class="detail" id="detail"><div class="ph">← 选择左侧模板查看详情</div></div>
   </div>
 
-  <!-- Templates list card -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        模板列表
+  <div class="toast" id="toast"></div>
+  <input type="file" id="fileInput" accept=".json,application/json">
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-head">生成模板指南
+        <button class="modal-close" onclick="closeModal()">×</button>
       </div>
-      <div class="toolbar">
-        <span class="count-pill" id="countPill">0 个模板</span>
-        <button class="btn btn-ghost btn-sm" id="refreshBtn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          刷新
-        </button>
+      <div class="modal-body">
+        <textarea class="modal-textarea" id="modalText" readonly></textarea>
       </div>
-    </div>
-    <div class="card-body" id="listBody">
-      <div class="empty">
-        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        <div class="empty-title">加载中...</div>
-        <div class="empty-desc">正在从服务端拉取模板列表。</div>
+      <div class="modal-foot">
+        <button class="modal-btn" onclick="closeModal()">关闭</button>
+        <button class="modal-btn primary" onclick="copyModalText()">📋 复制</button>
       </div>
     </div>
   </div>
 
-  <div class="footer">
-    FormPilot 本地服务地址：<code id="serverAddr">http://127.0.0.1:8080</code>
-  </div>
-</div>
-
-<!-- Toast container -->
-<div class="toast-container" id="toastContainer"></div>
-
-<!-- Confirm modal -->
-<div class="modal-overlay" id="confirmModal">
-  <div class="modal">
-    <div class="modal-title">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      确认删除
-    </div>
-    <div class="modal-desc" id="confirmDesc"></div>
-    <div class="modal-actions">
-      <button class="btn btn-ghost btn-sm" id="cancelDelBtn">取消</button>
-      <button class="btn btn-danger btn-sm" id="confirmDelBtn">确认删除</button>
-    </div>
-  </div>
-</div>
-
+<script src="/static/template_preview.js"></script>
 <script>
-  // JS 逻辑后续编写：
-  //   - GET  /api/templates            拉取并渲染模板列表
-  //   - POST /api/templates            校验并上传选中的 .json 模板
-  //   - DELETE /api/templates/<id>     二次确认后删除模板
-  //   - 错误处理（网络失败 / JSON 解析失败 / 缺少必填字段）
-  // 容器与计数
-  var listBody = document.getElementById('listBody');
-  var countPill = document.getElementById('countPill');
+const API_BASE = '/api/templates';
+let templateNames = [], templates = {}, selId = null;
 
-  // 转义,防止模板内容里的 < > 破坏页面
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+const fileInput = document.getElementById('fileInput');
+const list = document.getElementById('list');
+const detail = document.getElementById('detail');
+const toast = document.getElementById('toast');
+
+function esc(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function showToast(m, t='ok') { toast.textContent = m; toast.className = 'toast ' + t + ' show'; setTimeout(() => toast.classList.remove('show'), 2600); }
+
+function validate(t) {
+  if (!t || typeof t !== 'object') throw new Error('不是合法 JSON 对象');
+  if (typeof t.id !== 'string' || !t.id.trim()) throw new Error('缺少必填字段 id');
+  if (typeof t.name !== 'string' || !t.name.trim()) throw new Error('缺少必填字段 name');
+  if (!Array.isArray(t.fields) || !t.fields.length) throw new Error('fields 必须为非空数组');
+  return true;
+}
+
+function fetchTemplates() {
+  fetch(API_BASE)
+    .then(res => res.json())
+    .then(data => {
+      templateNames = data.templates || [];
+      templates = {};
+      render();
+    })
+    .catch(err => {
+      showToast('加载失败: ' + err.message, 'err');
     });
+}
+
+function fetchTemplateDetail(name) {
+  return fetch(API_BASE + '/operation?operation=get&template_name=' + name)
+    .then(res => res.json())
+    .then(data => data.template);
+}
+
+function renderList() {
+  document.getElementById('cnt').textContent = templateNames.length;
+  if (!templateNames.length) {
+    list.innerHTML = `<div class="empty"><div class="big">📂</div><h3>暂无模板</h3><p>点击右上角「上传」</p></div>`;
+    return;
   }
-
-  // 把单个模板对象渲染成一行 HTML
-  function renderItem(tpl, filename) {
-    console.log(typeof tpl, 'tpl:', typeof tpl);
-    // 使用fetch获取每个模板的详细内容
-    var API_BASE = '/api/templates/operation';
-      for (var key in tpl) {
-      if (key == 'id' || key == 'fields') continue;
-      tpl[key] = esc(tpl[key]);
-    }
-    return '' +
-      '<div class="tpl-item">' +
-        '<div class="tpl-row">' +
-          '<svg class="tpl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
-          '<div class="tpl-main">' +
-            '<span class="tpl-name">' + esc(tpl.name) + '</span>' +
-            '<span class="tpl-id">' + esc(tpl.id) + '</span>' +
-            '<span class="tpl-adapter">' + esc(tpl.adapter) + '</span>' +
-            '<span class="tpl-fields-count">' + tpl.fields.length + ' 个字段</span>' +
-          '</div>' +
-          '<button class="btn btn-danger btn-sm tpl-delete" data-id="' + esc(tpl.id) + '" data-filename="' + esc(filename) + '">删除</button>' +
-        '</div>' +
-        
-        '<div class="tpl-detail">' +
-          '<div class="detail-title">预览</div>' +
-          '<div class="tpl-preview-wrap">' + renderTemplatePreview(tpl) + '</div>' +
-          '<div class="detail-title">原始 JSON</div>' +
-          '<pre class="raw-json">' + esc(JSON.stringify(tpl, null, 2)) + '</pre>' +
-        '</div>' +
-      '</div>';
-  }
-
-  // 把数组整体插入页面
-  function renderList(templatesList) {
-    countPill.textContent = templatesList.length + ' 个模板';
-
-    if (!templatesList.length) {
-      listBody.innerHTML =
-        '<div class="empty">' +
-          '<div class="empty-title">暂无模板</div>' +
-          '<div class="empty-desc">上传第一个 .json 模板文件即可开始使用。</div>' +
-        '</div>';
-      return;
-    }
-
-    // 逐个拉取模板详情
-    var promises = templatesList.map(function (name) {
-      return fetch('/api/templates/operation?operation=get&template_name=' + name)
-        .then(function (res) { return res.json(); })
-        .then(function (data) { return data.template; });
+  
+  const promises = templateNames.map(name => fetchTemplateDetail(name));
+  Promise.all(promises).then(tpls => {
+    tpls.forEach(t => { templates[t.id] = t; });
+    list.innerHTML = tpls.map(t => {
+      return `<div class="row ${t.id===selId?'sel':''}" data-id="${t.id}" data-filename="${t.id}.json">
+        <div class="ic" style="background:#eaf1ff;color:#2f6bff">📄</div>
+        <div><div class="nm">${esc(t.name)}</div><div class="sub">${t.fields.length} 字段${t.adapter?' · '+esc(t.adapter):''}</div></div>
+        <div class="arrow">›</div>
+      </div>`;
+    }).join('');
+    
+    list.querySelectorAll('.row').forEach(el => {
+      el.onclick = () => {
+        selId = el.dataset.id;
+        renderList();
+        renderDetail();
+      };
     });
-
-    Promise.all(promises).then(function (tpls) {
-      var html = '<div class="tpl-list">';
-      for (var i = 0; i < tpls.length; i++) html += renderItem(tpls[i], templatesList[i]);
-      html += '</div>';
-      listBody.innerHTML = html;
-
-      // 点击行折叠 / 展开(.tpl-row 上切换父级 .tpl-item 的 .open)
-      var rows = listBody.querySelectorAll('.tpl-row');
-      for (var i = 0; i < rows.length; i++) {
-        rows[i].addEventListener('click', function (e) {
-          if (e.target.closest('.tpl-delete')) return;   // 点删除按钮不折叠
-          this.parentElement.classList.toggle('open');
-        });
-      }
-    });
-  }
-
-  // 刷新模板列表
-  function refreshList() {
-    fetch('/api/templates')
-      .then(function (res) { return res.json(); })
-      .then(function (data) { renderList(data.templates); })
-      .catch(function (err) {
-        listBody.innerHTML =
-          '<div class="empty">' +
-            '<div class="empty-title">加载失败</div>' +
-            '<div class="empty-desc">' + esc(err.message) + '</div>' +
-          '</div>';
-      });
-  }
-
-  // 上传逻辑
-  var fileInput = document.getElementById('fileInput');
-  var fileLabel = document.getElementById('fileLabel');
-  var fileName = document.getElementById('fileName');
-  var uploadBtn = document.getElementById('uploadBtn');
-  var selectedFile = null;
-
-  fileInput.addEventListener('change', function () {
-    selectedFile = fileInput.files[0];
-    if (selectedFile) {
-      fileName.textContent = selectedFile.name;
-      fileLabel.classList.add('has-file');
-      uploadBtn.disabled = false;
-    } else {
-      fileName.textContent = '点击选择 .json 模板文件';
-      fileLabel.classList.remove('has-file');
-      uploadBtn.disabled = true;
-    }
   });
+}
 
-  uploadBtn.addEventListener('click', function () {
-    if (!selectedFile) return;
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      try {
-        var content = JSON.parse(e.target.result);
-        if (!content.id || !content.name || !content.fields) {
-          alert('上传失败：模板缺少必填字段 id / name / fields');
-          return;
-        }
-        fetch('/api/templates/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            template_name: selectedFile.name,
-            template_content: content
-          })
+function renderDetail() {
+  const t = templates[selId];
+  if (!t) {
+    detail.innerHTML = `<div class="ph">← 选择左侧模板查看详情</div>`;
+    return;
+  }
+  
+  const tags = (t.fields||[]).map(f => `<span class="tag">${esc(f.label||f.key)}</span>`).join('');
+  detail.innerHTML = `
+    <div>
+      <div class="dt-name">${esc(t.name)}</div>
+      <div class="dt-cat">id: ${esc(t.id)}</div>
+    </div>
+    <div class="card2">
+      <div class="kv"><span class="k">模板 ID</span><span class="v">${esc(t.id)}</span></div>
+      <div class="kv"><span class="k">字段数</span><span class="v">${t.fields.length}</span></div>
+      <div class="kv"><span class="k">适配器</span><span class="v">${esc(t.adapter||'—')}</span></div>
+      ${t.description ? `<div class="kv"><span class="k">描述</span><span class="v">${esc(t.description)}</span></div>` : ''}
+    </div>
+    <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px">预览</div><div style="border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto">${renderTemplatePreview(t)}</div></div>
+    <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px">字段列表</div><div class="fields">${tags}</div></div>
+    <div><div style="font-size:12px;color:var(--text-3);margin-bottom:4px">JSON</div><div class="jsonbox">${esc(JSON.stringify(t,null,2))}</div></div>
+    <div class="drow">
+      <button class="dbtn" onclick="copyJson('${t.id}')">📋 复制 JSON</button>
+      <button class="dbtn danger" onclick="removeTemplate('${t.id}.json')">🗑 删除</button>
+    </div>`;
+}
+
+function copyJson(id) {
+  const t = templates[id];
+  if (!t) return;
+  navigator.clipboard.writeText(JSON.stringify(t,null,2)).then(() => showToast('已复制 JSON'));
+}
+
+function removeTemplate(filename) {
+  fetch(API_BASE + '/operation?operation=delete&template_name=' + filename)
+    .then(res => res.json())
+    .then(() => {
+      selId = null;
+      fetchTemplates();
+      showToast('已删除');
+    })
+    .catch(err => showToast('删除失败: ' + err.message, 'err'));
+}
+
+function readFile(file) {
+  if (!file) return;
+  if (!file.name.endsWith('.json')) { showToast('请上传 .json 文件','err'); return; }
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const j = JSON.parse(e.target.result);
+      validate(j);
+      fetch(API_BASE + '/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template_name: file.name, template_content: j })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) {
+            showToast('上传失败: ' + data.error, 'err');
+          } else {
+            showToast('上传成功');
+            fetchTemplates();
+          }
         })
-          .then(function (res) { return res.json(); })
-          .then(function (data) {
-            if (data.error) {
-              alert('上传失败：' + data.error);
-            } else {
-              alert('模板 ' + data.template_name + ' 上传成功');
-              fileInput.value = '';
-              selectedFile = null;
-              fileName.textContent = '点击选择 .json 模板文件';
-              fileLabel.classList.remove('has-file');
-              uploadBtn.disabled = true;
-              // 刷新列表
-              refreshList();
-            }
-          })
-          .catch(function (err) {
-            alert('上传失败：' + err.message);
-          });
-      } catch (err) {
-        alert('上传失败：不是有效的 JSON 文件');
-      }
-    };
-    reader.readAsText(selectedFile);
-   });
+        .catch(err => showToast('上传失败: ' + err.message, 'err'));
+    } catch (err) {
+      showToast('失败: ' + err.message, 'err');
+    }
+  };
+  r.readAsText(file);
+}
 
-  // 页面加载时拉取列表
-  refreshList();
+fileInput.onchange = e => readFile(e.target.files[0]);
+document.getElementById('uploadTop').onclick = () => fileInput.click();
 
-  // 刷新按钮
-  document.getElementById('refreshBtn').addEventListener('click', refreshList);
+const modalOverlay = document.getElementById('modalOverlay');
+const modalText = document.getElementById('modalText');
+const modalGuide = `请直接将需要抽象的文件拖放给宿主AI Agent，并说：
+你是一个 FormPilot 表单模板生成器。用户会上传一个需要抽象成 FormPilot 标准模板的文件。
 
-  // 删除功能：事件委托监听 listBody 上的删除按钮点击
-  listBody.addEventListener('click', function (e) {
-    var delBtn = e.target.closest('.tpl-delete');
-    if (!delBtn) return;
+你的任务：把这个文件转成 FormPilot 标准模板 JSON，并保存到 utils/templates/<id>.json。
 
-    var filename = delBtn.getAttribute('data-filename');
-    var id = delBtn.getAttribute('data-id');
-    var modal = document.getElementById('confirmModal');
-    document.getElementById('confirmDesc').innerHTML = '确认删除模板 <strong>' + esc(id) + '</strong>？';
+## 输出 JSON 结构（严格遵守）
+{
+  "id": "唯一英文蛇形名(小写_小写)",
+  "name": "中文显示名",
+  "department": "归属部门",
+  "description": "一句话说明用途",
+  "adapter": "excel",
+  "output_filename": "导出文件名(不含扩展名)",
+  "fields": [
+    {"key": "字段英文蛇形名", "label": "字段中文显示名", "type": "类型", "required": true}
+  ]
+}
 
-    modal.classList.add('show');
+## 字段规则
+- id：全局唯一，小写蛇形（如 sports_signup），同时作为文件名 <id>.json；不要与已有模板重复。
+- key：每行字段的唯一英文蛇形名，程序靠它取值；必填，表内唯一。
+- label：给人看的中文列名；必填。
+- type：只能是以下之一：
+    · string   文本（默认）
+    · integer  整数
+    · number   小数/数字
+    · boolean  是/否（导出为 TRUE / FALSE）
+    · date     日期（格式 YYYY-MM-DD，会被校验为真实日期，可排序筛选）
+- required：true / false，是否必填。
+- 可选增强字段（按需添加）：
+    · default   默认值
+    · min       数值最小值（仅 integer / number）
+    · computed  计算表达式，如 "wins*3+draws"（仅限四则运算，禁止调用任何函数）
 
-    document.getElementById('confirmDelBtn').onclick = function () {
-      modal.classList.remove('show');
-      fetch('/api/templates/operation?operation=delete&template_name=' + filename)
-        .then(function (res) { return res.json(); })
-        .then(function (data) {
-          alert('模板 ' + id + ' 已删除');
-          refreshList();
-        })
-        .catch(function (err) {
-          alert('删除失败：' + err.message);
-        });
-    };
+## 示例
+用户："做一个志愿者时长记录，含姓名、学号、服务日期、服务时长(小时)、是否评优"
+输出：
+{
+  "id": "volunteer_hours",
+  "name": "志愿者时长记录",
+  "department": "学生会",
+  "description": "记录志愿者姓名、学号、服务日期与累计时长",
+  "adapter": "excel",
+  "output_filename": "志愿者时长记录",
+  "fields": [
+    {"key": "name", "label": "姓名", "type": "string", "required": true},
+    {"key": "student_id", "label": "学号", "type": "string", "required": true},
+    {"key": "service_date", "label": "服务日期", "type": "date", "required": true},
+    {"key": "hours", "label": "服务时长(小时)", "type": "number", "required": true},
+    {"key": "excellent", "label": "是否评优", "type": "boolean", "required": false}
+  ]
+}
 
-    document.getElementById('cancelDelBtn').onclick = function () {
-      modal.classList.remove('show');
-    };
-  });
+## 约束
+1. 只输出合法 JSON，不要附加解释文字（除非用户明确要求说明）。
+2. 每个字段的 key 在表内唯一；id 在全局唯一。
+3. 日期类一律用 date 而非 string，便于排序筛选。
+4. 数字类用 integer / number，不要用 string，便于合计行计算。
+5. 保存后调用 FormPilot 的 list_templates 确认模板已成功加载。`;
+
+document.getElementById('generateTop').onclick = () => {
+  modalText.value = modalGuide;
+  modalOverlay.classList.add('show');
+};
+
+function closeModal() {
+  modalOverlay.classList.remove('show');
+}
+
+function copyModalText() {
+  navigator.clipboard.writeText(modalText.value).then(() => showToast('已复制'));
+}
+function render() { renderList(); renderDetail(); }
+fetchTemplates();
 </script>
-</body>
-</html>
+
+
+</body></html>

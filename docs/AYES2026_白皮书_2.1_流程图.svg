@@ -1,86 +1,93 @@
-<svg viewBox="0 0 680 800" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
+<svg viewBox="0 0 680 760" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC',sans-serif">
   <title>FormPilot 系统工程流程 (2.1)</title>
   <desc>运行时链路（用户到本地落盘）与管理层链路（浏览器到模板库）共用模板库，经动态目录扫描实现零重启同步。</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#378ADD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#639922" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#888780" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
 
   <!-- 标题栏 -->
-  <rect x="40" y="28" width="600" height="46" rx="12" fill="#185FA5"/>
-  <text x="340" y="57" text-anchor="middle" font-size="15" font-weight="500" fill="#FFFFFF">FormPilot · 系统工程流程（2.1）</text>
+  <rect x="40" y="24" width="600" height="44" rx="12" fill="#185FA5"/>
+  <text x="340" y="52" text-anchor="middle" font-size="15" font-weight="500" fill="#FFFFFF">FormPilot · 系统工程流程（2.1）</text>
 
   <!-- ===== 运行时链路容器 ===== -->
-  <rect x="48" y="96" width="276" height="500" rx="16" fill="#E6F1FB" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="120" text-anchor="middle" font-size="13" font-weight="500" fill="#0C447C">运行时链路 · 填表</text>
+  <rect x="48" y="84" width="268" height="474" rx="16" fill="#E6F1FB" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="110" text-anchor="middle" font-size="13" font-weight="500" fill="#0C447C">运行时链路 · 填表</text>
 
-  <rect x="68" y="134" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="161" text-anchor="middle" font-size="13" fill="#2C2C2A">用户（自然语言 / 上传源表）</text>
+  <rect x="64" y="126" width="236" height="42" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="152" text-anchor="middle" font-size="13" fill="#2C2C2A">用户（自然语言 / 上传源表）</text>
 
-  <rect x="68" y="190" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="217" text-anchor="middle" font-size="13" fill="#2C2C2A">宿主 Agent（自带 LLM）</text>
+  <rect x="64" y="176" width="236" height="42" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="202" text-anchor="middle" font-size="13" fill="#2C2C2A">宿主 Agent（自带 LLM）</text>
 
   <!-- MCP Server 内层容器 -->
-  <rect x="64" y="248" width="244" height="150" rx="10" fill="#FFFFFF" stroke="#378ADD" stroke-width="0.5"/>
-  <text x="186" y="270" text-anchor="middle" font-size="12" font-weight="500" fill="#0C447C">FormPilot MCP Server</text>
-  <rect x="76" y="282" width="220" height="28" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
-  <text x="186" y="299" text-anchor="middle" font-size="12" fill="#2C2C2A">RAG-lite 推荐（BM25）</text>
-  <rect x="76" y="316" width="220" height="28" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
-  <text x="186" y="333" text-anchor="middle" font-size="12" fill="#2C2C2A">get_template 确认字段</text>
-  <rect x="76" y="350" width="220" height="28" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
-  <text x="186" y="367" text-anchor="middle" font-size="12" fill="#2C2C2A">fill_form 填表导出</text>
+  <rect x="60" y="232" width="244" height="150" rx="10" fill="#FFFFFF" stroke="#378ADD" stroke-width="0.75"/>
+  <text x="182" y="254" text-anchor="middle" font-size="12" font-weight="500" fill="#0C447C">FormPilot MCP Server</text>
+  <rect x="72" y="266" width="220" height="26" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.75"/>
+  <text x="182" y="283" text-anchor="middle" font-size="12" fill="#2C2C2A">RAG-lite 推荐（BM25）</text>
+  <rect x="72" y="298" width="220" height="26" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.75"/>
+  <text x="182" y="315" text-anchor="middle" font-size="12" fill="#2C2C2A">get_template 确认字段</text>
+  <rect x="72" y="330" width="220" height="26" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.75"/>
+  <text x="182" y="347" text-anchor="middle" font-size="12" fill="#2C2C2A">fill_form 填表导出</text>
 
-  <rect x="68" y="412" width="236" height="34" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="434" text-anchor="middle" font-size="13" fill="#2C2C2A">schema 蓝图读取</text>
-  <rect x="68" y="458" width="236" height="34" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="480" text-anchor="middle" font-size="13" fill="#2C2C2A">validator 字段校验</text>
-  <rect x="68" y="504" width="236" height="34" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="526" text-anchor="middle" font-size="13" fill="#2C2C2A">adapter 渲染导出</text>
+  <rect x="64" y="396" width="236" height="32" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="417" text-anchor="middle" font-size="13" fill="#2C2C2A">schema 蓝图读取</text>
+  <rect x="64" y="434" width="236" height="32" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="455" text-anchor="middle" font-size="13" fill="#2C2C2A">validator 字段校验</text>
+  <rect x="64" y="472" width="236" height="32" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="493" text-anchor="middle" font-size="13" fill="#2C2C2A">adapter 渲染导出</text>
 
-  <rect x="68" y="550" width="236" height="40" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.5"/>
-  <text x="186" y="574" text-anchor="middle" font-size="13" fill="#2C2C2A">本地文件 samples/outputs</text>
+  <rect x="64" y="514" width="236" height="38" rx="8" fill="#FFFFFF" stroke="#85B7EB" stroke-width="0.75"/>
+  <text x="182" y="538" text-anchor="middle" font-size="13" fill="#2C2C2A">本地文件 samples/outputs</text>
 
   <!-- ===== 管理层链路容器 ===== -->
-  <rect x="356" y="96" width="276" height="500" rx="16" fill="#EAF3DE" stroke="#97C459" stroke-width="0.5"/>
-  <text x="494" y="120" text-anchor="middle" font-size="13" font-weight="500" fill="#27500A">管理层链路 · 模板治理</text>
+  <rect x="364" y="84" width="268" height="474" rx="16" fill="#EAF3DE" stroke="#97C459" stroke-width="0.75"/>
+  <text x="498" y="110" text-anchor="middle" font-size="13" font-weight="500" fill="#27500A">管理层链路 · 模板治理</text>
 
-  <rect x="376" y="134" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#97C459" stroke-width="0.5"/>
-  <text x="494" y="161" text-anchor="middle" font-size="13" fill="#2C2C2A">管理员 / 开发者（浏览器）</text>
+  <rect x="380" y="126" width="236" height="42" rx="8" fill="#FFFFFF" stroke="#97C459" stroke-width="0.75"/>
+  <text x="498" y="152" text-anchor="middle" font-size="13" fill="#2C2C2A">管理员 / 开发者（浏览器）</text>
 
-  <rect x="376" y="190" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#97C459" stroke-width="0.5"/>
-  <text x="494" y="217" text-anchor="middle" font-size="13" fill="#2C2C2A">管理前端 index.html</text>
+  <rect x="380" y="180" width="236" height="42" rx="8" fill="#FFFFFF" stroke="#97C459" stroke-width="0.75"/>
+  <text x="498" y="206" text-anchor="middle" font-size="13" fill="#2C2C2A">管理前端 index.html</text>
 
-  <rect x="376" y="246" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#97C459" stroke-width="0.5"/>
-  <text x="494" y="273" text-anchor="middle" font-size="13" fill="#2C2C2A">管理后端 http.server</text>
+  <rect x="380" y="234" width="236" height="42" rx="8" fill="#FFFFFF" stroke="#97C459" stroke-width="0.75"/>
+  <text x="498" y="260" text-anchor="middle" font-size="13" fill="#2C2C2A">管理后端 http.server</text>
 
   <!-- ===== 共享模板库 ===== -->
-  <rect x="120" y="620" width="440" height="64" rx="14" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.5"/>
-  <text x="340" y="646" text-anchor="middle" font-size="13" fill="#412402">模板库 utils/templates/*.json</text>
-  <text x="340" y="668" text-anchor="middle" font-size="12" fill="#633806">唯一真相源 · 动态目录扫描</text>
+  <rect x="48" y="596" width="584" height="64" rx="14" fill="#FAEEDA" stroke="#EF9F27" stroke-width="0.75"/>
+  <text x="340" y="622" text-anchor="middle" font-size="13" fill="#412402">模板库 utils/templates/*.json</text>
+  <text x="340" y="644" text-anchor="middle" font-size="12" fill="#633806">唯一真相源 · 动态目录扫描</text>
 
-  <!-- ===== 箭头 ===== -->
-  <line x1="186" y1="178" x2="186" y2="189" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="186" y1="234" x2="186" y2="247" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="186" y1="398" x2="186" y2="411" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="186" y1="446" x2="186" y2="457" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="186" y1="492" x2="186" y2="503" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="186" y1="538" x2="186" y2="549" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- ===== 箭头：运行时链路（蓝） ===== -->
+  <line x1="182" y1="168" x2="182" y2="175" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <line x1="182" y1="218" x2="182" y2="231" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <line x1="182" y1="382" x2="182" y2="395" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <line x1="182" y1="428" x2="182" y2="433" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <line x1="182" y1="466" x2="182" y2="471" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+  <line x1="182" y1="504" x2="182" y2="513" stroke="#378ADD" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
 
-  <line x1="494" y1="178" x2="494" y2="189" stroke="#639922" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="494" y1="234" x2="494" y2="245" stroke="#639922" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="494" y1="290" x2="494" y2="619" stroke="#639922" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- ===== 箭头：管理层链路（绿） ===== -->
+  <line x1="498" y1="168" x2="498" y2="177" stroke="#639922" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+  <line x1="498" y1="222" x2="498" y2="233" stroke="#639922" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+  <line x1="498" y1="276" x2="498" y2="594" stroke="#639922" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
 
-  <!-- 动态扫描（虚线：模板库 → MCP） -->
-  <line x1="340" y1="619" x2="340" y2="399" stroke="#888780" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <!-- ===== 动态扫描（虚线：模板库 → MCP Server，沿中间间隙走线，箭头指向 MCP 右缘） ===== -->
+  <polyline points="340,594 340,320 306,320" fill="none" stroke="#888780" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrowGray)"/>
 
   <!-- ===== 图例 ===== -->
-  <rect x="120" y="714" width="14" height="14" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
-  <text x="140" y="725" font-size="12" fill="#2C2C2A">运行时链路</text>
-  <rect x="250" y="714" width="14" height="14" rx="3" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
-  <text x="270" y="725" font-size="12" fill="#2C2C2A">管理层链路</text>
-  <rect x="380" y="714" width="14" height="14" rx="3" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.5"/>
-  <text x="400" y="725" font-size="12" fill="#2C2C2A">共享模板库</text>
+  <rect x="120" y="684" width="14" height="14" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.75"/>
+  <text x="140" y="695" font-size="12" fill="#2C2C2A">运行时链路</text>
+  <rect x="250" y="684" width="14" height="14" rx="3" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.75"/>
+  <text x="270" y="695" font-size="12" fill="#2C2C2A">管理层链路</text>
+  <rect x="380" y="684" width="14" height="14" rx="3" fill="#FAEEDA" stroke="#854F0B" stroke-width="0.75"/>
+  <text x="400" y="695" font-size="12" fill="#2C2C2A">共享模板库</text>
 
-  <text x="340" y="756" text-anchor="middle" font-size="12" fill="#5F5E5A">local-first：全程本机处理，数据不出校</text>
+  <text x="340" y="732" text-anchor="middle" font-size="12" fill="#5F5E5A">local-first：MCP层全程本机处理，数据不上网</text>
 </svg>
