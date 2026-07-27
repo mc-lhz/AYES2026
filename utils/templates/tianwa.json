@@ -1,0 +1,13 @@
+{
+  "id": "tianwa",
+  "name": "天蛙系统测试",
+  "department": "学生会",
+  "adapter": "excel",
+  "format": "xlsx",
+  "description": "简易模板，仅含班级与姓名两列",
+  "fields": [
+    {"key": "class_name", "label": "班级", "type": "string", "required": true},
+    {"key": "name", "label": "姓名", "type": "string", "required": true}
+  ],
+  "output_filename": "班级姓名表.xlsx"
+}
