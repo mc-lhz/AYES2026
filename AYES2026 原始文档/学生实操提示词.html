@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TRAE 学生实操与课后探索</title>
+  <style>
+    :root { --paper:#fff8e9; --ink:#17324d; --teal:#2f928e; --coral:#ee6f52; --yellow:#f2bf4b; --blue:#dceef5; --hand:"HanziPen SC","Hannotate SC","Kaiti SC",cursive; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font-family:var(--hand); background:radial-gradient(circle at 15% 10%,rgba(242,191,75,.12),transparent 28%),linear-gradient(135deg,#fff8e9,#eaf5f4); }
+    main { width:min(960px,92vw); margin:auto; padding:clamp(1rem,4vw,3rem) 0 4rem; }
+    h1 { font-size:clamp(2rem,7vw,4rem); margin:.2em 0; line-height:1.05; }
+    .lead { font-size:clamp(1rem,2.2vw,1.35rem); color:#55707c; }
+    .card { position:relative; margin:1.2rem 0; padding:clamp(1rem,3vw,1.7rem); background:rgba(255,253,244,.94); border:3px solid var(--ink); border-radius:2rem .8rem 1.6rem 1rem; box-shadow:.45rem .55rem 0 rgba(23,50,77,.13); }
+    .card:nth-of-type(even) { transform:rotate(.25deg); }
+    .label { display:inline-block; padding:.35em .8em; border:2px solid var(--ink); border-radius:999px; background:var(--blue); font-weight:900; }
+    .card:nth-of-type(2) .label { background:#ffedaf; }
+    .card:nth-of-type(3) .label { background:#ffd8c9; }
+    .prompt { font-family:system-ui,-apple-system,"PingFang SC",sans-serif; font-size:clamp(.94rem,2vw,1.14rem); line-height:1.7; padding:1rem; border:2px dashed var(--ink); border-radius:1rem .45rem .8rem .55rem; background:#fff; margin:1rem 0; }
+    button { font:900 1rem var(--hand); color:var(--ink); background:var(--yellow); border:2.5px solid var(--ink); border-radius:1rem .45rem .8rem .55rem; padding:.6em 1em; box-shadow:.22rem .28rem 0 var(--ink); cursor:pointer; }
+    button:active { transform:translateY(2px); box-shadow:.08rem .1rem 0 var(--ink); }
+    .done { margin-top:.8rem; color:#2b7069; font-weight:900; }
+    .access-card { position:relative; overflow:hidden; margin:0 0 1.5rem; padding:clamp(1rem,3vw,1.6rem); border:3px solid var(--ink); border-radius:1.8rem .7rem 1.35rem .9rem; background:linear-gradient(135deg,#fff0bd,#fffdf4 60%,#dff1ec); box-shadow:.45rem .55rem 0 rgba(23,50,77,.13); }
+    .access-card::after { content:"TEMP KEY"; position:absolute; right:-.4rem; top:.55rem; color:rgba(47,146,142,.17); font:900 clamp(1.8rem,7vw,4.8rem)/1 system-ui,-apple-system,sans-serif; letter-spacing:-.08em; transform:rotate(8deg); pointer-events:none; }
+    .access-card > * { position:relative; z-index:1; }
+    .access-summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; cursor:pointer; list-style:none; }
+    .access-summary::-webkit-details-marker { display:none; }
+    .access-summary::after { content:"展开 ↓"; flex:0 0 auto; padding:.45em .7em; border:2px solid var(--ink); border-radius:.8rem .3rem .62rem .4rem; background:var(--teal-pale); font:900 .85rem system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .access-card[open] .access-summary::after { content:"收起 ↑"; background:#ffedaf; }
+    .access-summary-title { display:block; margin:.05rem 0 .18rem; font:900 clamp(1.28rem,3vw,2rem) var(--hand); }
+    .access-summary-hint { display:block; color:#55707c; font:600 clamp(.78rem,1.5vw,.92rem)/1.45 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .access-content { padding-top:1rem; }
+    .access-eyebrow { margin:0 0:.3rem; color:var(--teal); font:800 clamp(.77rem,1.5vw,.94rem) system-ui,-apple-system,"PingFang SC",sans-serif; letter-spacing:.12em; }
+    .access-card h2 { max-width:18ch; margin:.08rem 0 .35rem; font-size:clamp(1.65rem,4vw,2.8rem); line-height:1.12; }
+    .access-note { max-width:62ch; margin:0; color:#4b626e; font:500 clamp(.87rem,1.6vw,1rem)/1.62 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .access-rules { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0; }
+    .access-rules span { display:inline-block; padding:.38em .65em; border:1.8px solid var(--ink); border-radius:999px; background:#fffdf4; font:800 .78rem system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .access-rules span:first-child { background:#ffe1d8; }
+    .group-key-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.72rem; }
+    .group-key { padding:.9rem; border:2px solid var(--ink); border-radius:1rem .4rem .78rem .52rem; background:rgba(255,255,255,.82); }
+    .group-key h3 { margin:0 0:.16rem; font-size:clamp(1.05rem,2.1vw,1.35rem); }
+    .group-key p { margin:0 0:.55rem; color:#55707c; font:600 .78rem/1.35 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .group-key code, .config-value { display:block; overflow:auto hidden; padding:.55rem .62rem; border:1.8px dashed var(--ink); border-radius:.65rem .28rem .5rem .35rem; background:#fffdf4; color:#243e54; font:600 .78rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:nowrap; }
+    .group-key button, .config-button { margin-top:.55rem; padding:.42em .7em; border:1.8px solid var(--ink); border-radius:.7rem .28rem .55rem .35rem; background:var(--teal-pale); color:var(--ink); box-shadow:none; font-size:.86rem; }
+    .config-strip { display:grid; grid-template-columns:1.4fr .9fr; gap:.72rem; margin-top:.72rem; }
+    .config-box { padding:.82rem; border:2px dashed rgba(23,50,77,.4); border-radius:.9rem .35rem .7rem .46rem; background:rgba(255,253,244,.72); }
+    .config-box strong { display:block; margin-bottom:.35rem; font:900 .84rem system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .config-box .config-value { max-width:100%; }
+    .config-box .config-button { background:#ffedaf; }
+    .toast { position:fixed; left:50%; bottom:1.5rem; transform:translate(-50%,1rem); opacity:0; background:var(--ink); color:white; padding:.65em 1em; border-radius:.8rem; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .explore { margin-top:clamp(2.4rem,6vw,4rem); padding:clamp(1rem,3vw,1.8rem); border:3px dashed var(--ink); border-radius:2rem .8rem 1.6rem 1rem; background:rgba(255,250,232,.7); }
+    .section-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.7rem 1.25rem; margin-bottom:1rem; }
+    .section-head h2 { margin:0; font-size:clamp(1.7rem,4.5vw,3rem); line-height:1.08; }
+    .section-head p { max-width:45ch; margin:0; color:#55707c; font:500 clamp(.86rem,1.7vw,1rem)/1.6 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .filters { display:flex; flex-wrap:wrap; gap:.5rem; margin:.75rem 0 1rem; }
+    .filter { padding:.45em .8em; border:2px solid var(--ink); border-radius:999px; background:#fffdf4; box-shadow:none; font-size:.92rem; }
+    .filter[aria-pressed="true"] { background:#ccebe6; box-shadow:3px 4px 0 var(--ink); }
+    .case-count { display:inline-block; margin:.1rem 0 1rem; padding:.36em .75em; border:2px dashed rgba(23,50,77,.45); border-radius:999px; color:#48616e; font:800 .86rem system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .case-list { display:grid; gap:.8rem; }
+    .case { overflow:hidden; padding:0; border-radius:1.4rem .55rem 1.15rem .75rem; }
+    .case[open] { border-color:var(--teal); }
+    .case > summary { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.72rem; padding:1rem; cursor:pointer; list-style:none; }
+    .case > summary::-webkit-details-marker, .prompt-details > summary::-webkit-details-marker { display:none; }
+    .case > summary::after { content:"＋"; color:var(--teal); font:900 1.7rem/1 system-ui,-apple-system,sans-serif; }
+    .case[open] > summary::after { content:"－"; }
+    .case-number { display:grid; place-items:center; width:2.4rem; height:2.4rem; border:2px solid var(--ink); border-radius:.72rem .32rem .58rem .4rem; background:#ffedaf; font:900 .82rem system-ui,-apple-system,sans-serif; }
+    .case-title h3 { margin:0 0 .18rem; font-size:clamp(1.14rem,2.6vw,1.65rem); }
+    .case-title p { overflow:hidden; margin:0; color:#56707c; font:500 .86rem/1.45 system-ui,-apple-system,"PingFang SC",sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+    .case-mode { padding:.35em .65em; border:2px solid var(--ink); border-radius:999px; background:var(--blue); font:800 .78rem system-ui,-apple-system,sans-serif; }
+    .case-body { border-top:2px dashed rgba(23,50,77,.25); padding:1rem clamp(1rem,3vw,1.5rem) 1.35rem; }
+    .case-tags { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.75rem; }
+    .tag { display:inline-block; padding:.32em .62em; border:1.8px solid var(--ink); border-radius:999px; background:#ffe1d8; font:800 .78rem system-ui,-apple-system,sans-serif; }
+    .tag.category { background:#d8efea; }
+    .case-goal { margin:.25rem 0 .75rem; color:#3c596a; font:500 .94rem/1.62 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin:.7rem 0 1rem; padding:0; list-style:none; }
+    .features li { padding:.62rem .7rem; border:1.8px solid rgba(23,50,77,.45); border-radius:.75rem .3rem .6rem .4rem; background:#fffdf4; color:#3d5968; font:500 .84rem/1.45 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .boundary { margin:.8rem 0 1rem; padding:.68rem .8rem; border-left:5px solid var(--coral); background:#fff0e6; color:#6b4d44; font:600 .85rem/1.55 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .prompt-details { margin-top:1rem; border:2px dashed rgba(23,50,77,.3); border-radius:1rem .4rem .78rem .5rem; background:rgba(255,255,255,.66); }
+    .prompt-details > summary { padding:.72rem .85rem; cursor:pointer; font-weight:900; }
+    .prompt-details[open] > summary { border-bottom:1px dashed rgba(23,50,77,.3); }
+    .prompt-stack { display:grid; gap:.8rem; padding:.8rem; }
+    .prompt-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:0 0 .35rem; color:#48616e; font:800 .84rem system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .mini-copy { padding:.32em .6em; border:1.8px solid var(--ink); border-radius:.55rem .25rem .45rem .28rem; background:var(--yellow); color:var(--ink); font:800 .78rem system-ui,-apple-system,sans-serif; box-shadow:none; }
+    .own-idea { margin-top:1.2rem; background:linear-gradient(140deg,#fffdf4,#e2f1ed); }
+    .safety { margin-top:1.15rem; padding:1rem; border-left:5px solid var(--coral); border-radius:.9rem .35rem .72rem .48rem; background:#fff0df; color:#634a40; font:500 .9rem/1.6 system-ui,-apple-system,"PingFang SC",sans-serif; }
+    .safety strong { color:var(--ink); }
+    @media (max-width:700px) { .group-key-grid, .config-strip, .features { grid-template-columns:1fr; } .case > summary { grid-template-columns:auto minmax(0,1fr); } .case > summary::after { grid-column:2; justify-self:end; } .case-mode { display:none; } .case-title p { white-space:normal; } }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <details class="access-card" aria-label="分组领取临时 API Key">
+      <summary class="access-summary">
+        <span>
+          <span class="access-eyebrow">上手前 · 分组领取</span>
+          <span class="access-summary-title">8 组临时 API Key</span>
+          <span class="access-summary-hint">讲课时默认收起；需要配置时点击展开并复制本组 Key。</span>
+        </span>
+      </summary>
+      <div class="access-content">
+      <p class="access-note">按组别和队名找到自己的卡片，复制 Key 后再进入 TRAE 配置。它只用于本次课堂练习；请只在本组使用，不转发、不截图、不提交到代码仓库。课程结束后会统一销毁。</p>
+      <div class="access-rules" aria-label="领取规则">
+        <span>仅限本组使用</span>
+        <span>不要发送到群聊</span>
+        <span>课程结束后失效</span>
+      </div>
+      <div class="group-key-grid">
+        <article class="group-key">
+          <h3>第一组</h3>
+          <p>队名：达特茅斯</p>
+          <code id="group-key-1">sk-kKJPm7usnznB6f8kKAn3j3lMP07pLtBmthxtliDTNd6gjVcb</code>
+          <button type="button" data-target="group-key-1">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第二组</h3>
+          <p>队名：深蓝时刻</p>
+          <code id="group-key-2">sk-Bj6hTW94LiOp9aG72HelJ7zDKEfewMqRTO54wJl1CLQocIRB</code>
+          <button type="button" data-target="group-key-2">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第三组</h3>
+          <p>队名：山景城</p>
+          <code id="group-key-3">sk-Fgv0RwvY2c48BXaZYWjshQFTQ0krhR1q6lfKTf8JD7nvcnv1</code>
+          <button type="button" data-target="group-key-3">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第四组</h3>
+          <p>队名：黑森林</p>
+          <code id="group-key-4">sk-t6hWP4sq4ywCE5N5VzDZzFMslfIeTXyRTcI96HH6KiPfLAHM</code>
+          <button type="button" data-target="group-key-4">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第五组</h3>
+          <p>队名：洛桑联邦</p>
+          <code id="group-key-5">sk-r3uNtm3OkYYnszKDnrUaLfC1XYJMmdoHgXnsh5zEvOxvd64I</code>
+          <button type="button" data-target="group-key-5">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第六组</h3>
+          <p>队名：隐空间队</p>
+          <code id="group-key-6">sk-Oish9pw8VrWq37JLg8CXvltqEhUPN7NyBO3rNlMKLeXFhq95</code>
+          <button type="button" data-target="group-key-6">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第七组</h3>
+          <p>队名：镜像悖论</p>
+          <code id="group-key-7">sk-3x53ZPEmSu4Ka8L6Kn04JteUqTpSx6bK3PSr5G01ZScfLbou</code>
+          <button type="button" data-target="group-key-7">复制本组 Key</button>
+        </article>
+        <article class="group-key">
+          <h3>第八组</h3>
+          <p>队名：艾达笔记</p>
+          <code id="group-key-8">sk-e0FDYBqTLKwDk9zxhCGWQn0KVqSjJHPHW0kQ0snxfedmjwij</code>
+          <button type="button" data-target="group-key-8">复制本组 Key</button>
+        </article>
+      </div>
+      <div class="config-strip">
+        <div class="config-box">
+          <strong>Base URL</strong>
+          <code class="config-value" id="api-base-url">https://api.zlhub.cn/v1/chat/completions</code>
+          <button class="config-button" type="button" data-target="api-base-url">复制 Base URL</button>
+        </div>
+        <div class="config-box">
+          <strong>模型名</strong>
+          <code class="config-value" id="api-model">deepseek-v4-flash</code>
+          <button class="config-button" type="button" data-target="api-model">复制模型名</button>
+        </div>
+      </div>
+      </div>
+    </details>
+    <p class="lead">厦门一中夏令营 · 夏令营灵感卡</p>
+    <h1>课堂实操<br>＋ 课后探索</h1>
+    <p class="lead">老师喊到哪一步，再复制哪一步。先完成，再创意；课后再从下面的案例里，做出自己的小产品。</p>
+
+    <section class="card">
+      <span class="label">1 · Work</span>
+      <p class="prompt" id="p1">请帮我规划一个“夏令营灵感卡”单页网页，面向高中生。核心流程：选择主题 → 点击“生成灵感卡” → 显示一张结果卡 → 点击“重新开始”。只使用虚构内容，不做登录、数据库和外部 API。请输出页面内容、核心交互和 3 条验收标准，先不要写代码。</p>
+      <button data-target="p1">复制Work提示词</button>
+      <p class="done">完成标志：找到“选择主题、生成、结果卡、重新开始”。</p>
+    </section>
+
+    <section class="card">
+      <span class="label">2 · Design</span>
+      <p class="prompt" id="p2">根据当前任务书，设计一个清爽、有活力的单页界面。只需要两个状态：①主界面；②点击生成后的结果卡。主按钮要醒目，3 秒能看懂用途，手机宽度也能阅读，不要增加新功能。</p>
+      <button data-target="p2">复制Design提示词</button>
+      <p class="done">完成标志：看到标题、主题选择、生成按钮和结果卡。</p>
+    </section>
+
+    <section class="card">
+      <span class="label">3 · Code</span>
+      <p class="prompt" id="p3">根据当前任务书和设计，实现一个可直接运行的 HTML、CSS、JavaScript 单页网页。不使用框架、数据库、登录和网络请求。必须实现：选择主题 → 点击生成 → 显示结果卡 → 重新开始；内置 3 条虚构示例。完成后打开预览并测试按钮。</p>
+      <button data-target="p3">复制Code提示词</button>
+      <p class="done">完成标志：生成后内容变化，重新开始后回到初始状态。</p>
+    </section>
+
+    <section class="card">
+      <span class="label">按钮没反应</span>
+      <p class="prompt" id="p4">请检查按钮点击后是否更新结果卡，并修复后重新打开预览。不要增加新功能。</p>
+      <button data-target="p4">复制修复提示词</button>
+    </section>
+
+    <section class="explore" id="explore">
+      <div class="section-head">
+        <h2>课后案例提示词库</h2>
+        <p>案例以培训完整手册为主，并从课堂灵感卡继续展开。先让 Work 帮你缩小第一版，再用 Design 和 Code 做出可预览的网页；完成后一次只加一个功能。</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="筛选案例"></div>
+      <span class="case-count" id="case-count" aria-live="polite"></span>
+      <div class="case-list" id="case-list"></div>
+
+      <article class="card own-idea">
+        <span class="label">没有喜欢的案例？做自己的</span>
+        <p class="prompt" id="own-work">我想做一个给【谁】使用的“【产品名称】”网页。
+
+它想解决的一个小问题是：【具体麻烦】。
+第一版我只想完成：
+1. 【功能 1】
+2. 【功能 2】
+3. 【功能 3】
+
+请先不要写代码。请帮我写一页简短任务书：目标用户、使用流程、3 条验收标准、3 条以后再加的功能、3 条第一版明确不做的事。只使用虚构示例数据，不收集真实个人信息。</p>
+        <button data-target="own-work">复制自己的 Work 提示词</button>
+        <p class="done">提示：你不必从一个“厉害”的点子开始，先从一个自己真的想解决的小麻烦开始。</p>
+      </article>
+
+      <article class="card own-idea">
+        <span class="label">第一版完成后，只升级一个功能</span>
+        <p class="prompt" id="own-upgrade">这是我已经能运行的网页。请不要重写整个项目，只帮我增加一个小功能：【例如：按标签筛选 / 记住数据 / 做一段点击动画 / 增加一个预设主题】。
+
+要求：
+1. 保留现在所有已经能用的功能；
+2. 先说明会改哪几个文件或区域；
+3. 完成后打开预览并测试新功能；
+4. 如果出现错误，优先修复，不增加别的功能。</p>
+        <button class="secondary" data-target="own-upgrade">复制升级提示词</button>
+      </article>
+
+      <div class="safety"><strong>课后继续做，也守住三条边界：</strong>只使用虚构或自己的非敏感内容；不做真实报名、匿名投票、班费、成绩分析或升学决策系统；涉及历史、科学、名言、新闻等事实时，明确标注“来源待核对”。</div>
+    </section>
+  </main>
+  <div class="toast" id="toast">已复制</div>
+  <script>
+    const toast = document.getElementById('toast');
+    const filtersEl = document.getElementById('filters');
+    const caseList = document.getElementById('case-list');
+    const caseCount = document.getElementById('case-count');
+    let currentFilter = '全部';
+
+    const cases = [
+      { id:'idea-card', no:'01', category:'创意网页', mode:'课堂延续 · 15 分钟', title:'把夏令营灵感卡换成你的主题', source:'课堂项目延续', goal:'把“生成灵感卡”改成你真正关心的主题：阅读、运动、旅行、社团、环保都可以。', features:['至少 3 个主题可切换','每个主题有 8—10 张不重复卡片','有“再来一张”和“重新开始”'], style:'保留手写感、卡片和轻量点击动效，让人一眼看懂怎么开始。', boundary:'只使用自己写的虚构卡片内容；不要复制未授权题库或把同学真实信息写进卡片。', upgrade:'给不同主题增加独立配色，并让同一主题在抽完全部卡片前不重复。' },
+      { id:'greeting-card', no:'02', category:'创意网页', mode:'Design → Code · 15 分钟', title:'互动祝福卡', source:'手册场景 27 · 互动贺卡', goal:'做一张有“点击揭晓”瞬间的微型网页，送给朋友、老师或未来的自己。', features:['显示称呼、节日标题和一句简短祝福','点击礼物或蛋糕后揭晓隐藏祝福','能切换配色并“重新播放”'], style:'温馨或活泼，优先用 CSS、emoji 或简单 SVG，不依赖外部图片。', boundary:'只用昵称或“我的朋友”；不填真实生日、私人照片或未经同意的内容。', upgrade:'只增加“温馨 / 活泼”两种配色切换，其他功能保持不变。' },
+      { id:'knowledge-page', no:'03', category:'创意网页', mode:'Work → Design → Code · 25 分钟', title:'我的兴趣知识小页', source:'手册场景 29 · 兴趣主题互动知识网页', goal:'把你喜欢的一个主题做成可分享的小网页，再加入一组可以作答的小测验。', features:['4 张内容可替换的知识卡','5 个时间线节点，点击看详细说明','5 道选择题，答完显示分数'], style:'像一本轻巧的主题小册子：卡片、标签、简单动画都可以。', boundary:'事实先用示例；正式替换内容时，为每条事实留“来源待核对”字段。', upgrade:'只增加一个“我为什么喜欢这个主题”的个人小栏目，不改动测验逻辑。' },
+      { id:'reading-log', no:'04', category:'个人系统', mode:'Work → Code · 25 分钟', title:'读书 / 观影记录本', source:'手册场景 17 · 读书观影记录与评分', goal:'记录你读过或看过的作品，让喜欢过的内容能被以后重新找到。', features:['新增名称、类型、日期、星级和短评','按书 / 电影筛选，按评分排序','关闭页面后记录仍保留'], style:'简洁、温暖、留白多，像自己的读书手账。', boundary:'不抓取盗版封面，不复制大段书评、影评或受版权保护的内容。', upgrade:'只增加一个“收藏 / 想重看”标记，并支持按收藏筛选。' },
+      { id:'pomodoro', no:'05', category:'个人系统', mode:'Code · 20 分钟', title:'学习番茄钟 + 今日任务', source:'手册场景 15 · 个人时间管理', goal:'做一个不用账号、能让自己看到当下任务和专注次数的小工具。', features:['25 分钟专注 / 5 分钟休息，可开始、暂停、重置','添加、完成、删除今日任务','完成一次专注后次数加 1 并保存在本地'], style:'大数字倒计时最醒目；页面安静、清楚，手机也能操作。', boundary:'不做同学排行榜、不强制打卡、不制造比较或焦虑。', upgrade:'只增加“自定义专注和休息时长”这一项设置。' },
+      { id:'memory-cards', no:'06', category:'学习工具', mode:'Work → Code · 25 分钟', title:'单词 / 古诗文记忆卡', source:'手册场景 3 · 记忆卡片', goal:'把需要复习的内容变成能翻面、能标记掌握度的小卡片。', features:['正面显示问题，点击后看答案','“再练一次”的卡自动回到队列','显示当前进度和待复习数量'], style:'像一叠可翻的便签卡；变化清楚、按钮简单。', boundary:'第一版只输入自己整理的少量内容；不要整段搬运教材或未授权试题。', upgrade:'只增加“我会了 / 再练一次”的进度条可视化。' },
+      { id:'goal-tracker', no:'07', category:'个人系统', mode:'Work → Code · 30 分钟', title:'我的小目标追踪看板', source:'手册场景 19 · 个人目标追踪', goal:'把一个模糊的愿望变成每天看得见、可以自己勾选的小行动。', features:['最多添加 3 个小目标','每日勾选完成情况','显示本周进度、连续天数和总完成率'], style:'轻松、鼓励式，不把“没完成”画成失败。', boundary:'只给自己使用；不收集他人习惯、不做公开比较或羞辱式提醒。', upgrade:'只增加一个“本周回顾”小卡：显示完成最多的一天和一句鼓励。' },
+      { id:'material-library', no:'08', category:'学习工具', mode:'Work → Code · 35 分钟', title:'作文素材库', source:'手册场景 5 · 作文素材库与灵感生成器', goal:'把散落在笔记里的素材整理成可以按主题和关键词找回来的工具。', features:['添加标题、主题、内容、适用角度、来源备注','按标签筛选或输入关键词搜索','标记常用素材并保存在本地'], style:'像一张可检索的知识卡墙，重点是“找得快”。', boundary:'不伪造名言或时事材料；来源不确定时要明确标记“待核对”。', upgrade:'只增加“输入作文关键词后，按标签匹配 3 条素材”的功能。' },
+      { id:'expense-log', no:'09', category:'个人系统', mode:'Code · 30 分钟', title:'我的零花钱记账本', source:'手册场景 16 · 零花钱记账与可视化', goal:'用少量虚构样本练习表单、统计和可视化，不接入任何支付功能。', features:['新增日期、金额、类别和备注','显示本月总支出和每类金额','用 CSS 或 SVG 画横向柱状图'], style:'清爽、直观；数字优先，图表不需要复杂。', boundary:'不用真实家庭账目、银行卡、支付密码或他人消费记录。', upgrade:'只增加“按类别筛选记录”的功能。' },
+      { id:'growth-wall', no:'10', category:'创意网页', mode:'Design → Code · 30 分钟', title:'个人成长记录墙', source:'手册场景 11 · 成长记录墙', goal:'做一个只属于自己的时间轴，把学习、作品、活动和旅行的小瞬间留下来。', features:['新增日期、标题、100 字内描述和心情标签','按时间顺序展示事件','按学习、活动、作品、旅行筛选'], style:'温暖、有手账感；用颜色块或图标区分类型。', boundary:'第一版不上传真实同学照片，也不公开评价、姓名或班级隐私。', upgrade:'只增加一个“本月最想记住的一件事”置顶卡。' },
+      { id:'quadratic', no:'11', category:'学习工具', mode:'Code · 45 分钟', title:'二次函数探索器', source:'手册场景 4 · 数学公式可视化练习器', goal:'只专注一个知识点：用 a、b、c 的变化，看清 y = ax² + bx + c 的图像怎么变。', features:['a、b、c 范围为 -5 到 5 的参数滑块','Canvas 或 SVG 绘制坐标轴、网格、函数图像','显示开口方向、对称轴、顶点坐标和一句解释'], style:'图像区域清晰，控制区简单；学习时一眼能看到参数和变化。', boundary:'只支持二次函数，不做任意公式解析；图像结论应自行用课本或老师讲解核对。', upgrade:'只增加 3 个预设按钮：标准抛物线、开口向下、平移示例。' },
+      { id:'sample-dashboard', no:'12', category:'数据练习', mode:'Work → Code · 40 分钟', title:'虚构样本问卷数据看板', source:'手册场景 21 · 问卷数据自动分析', goal:'用完全虚构的匿名数据，练习“数据 → 统计 → 图表 → 负责任的表述”。', features:['内置 10 条匿名虚构数据','统计数量和比例','用 CSS 或 SVG 画 2—3 个简单柱状图'], style:'像一张清楚的观察报告：先看数据，再看现象。', boundary:'不上传真实班级问卷，不收集姓名、班级、成绩或联系方式，也不做学生画像和排名。', upgrade:'只增加“手动编辑一条虚构样本后重新统计”的功能。' }
+    ];
+    const filters = ['全部', '创意网页', '个人系统', '学习工具', '数据练习'];
+
+    function escapeHTML(text) {
+      return String(text).replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[character]));
+    }
+    function workPrompt(item) {
+      return `我是一名高中生，想做一个“${item.title}”离线网页。\n\n它想解决的小问题是：${item.goal}\n\n第一版我只想完成：\n${item.features.map((feature, index) => `${index + 1}. ${feature}`).join('\n')}\n\n请先不要写代码。请帮我梳理：\n1. 谁会使用它；\n2. 最小使用流程；\n3. 3 条验收标准；\n4. 可以以后再加的 3 个功能；\n5. 第一版明确不做什么。\n\n只使用虚构示例数据，不收集真实个人信息。最后给我一段不超过 250 字、可直接复制给 Code 模式的需求说明。`;
+    }
+    function designPrompt(item) {
+      return `我要为“${item.title}”设计一个适合高中生使用的离线网页。\n\n产品目标：${item.goal}\n第一版功能：\n${item.features.map(feature => `- ${feature}`).join('\n')}\n\n请给我 2 个视觉方向，每个方向写清：主色与辅助色、标题和正文层级、首页重点区域、按钮样式、可以使用的 CSS / emoji / 简单 SVG 元素。\n\n我的偏好：${item.style}\n不要使用外部图片或在线字体。最后推荐一个方向，并写成可以交给 Code 模式的视觉说明。`;
+    }
+    function codePrompt(item) {
+      return `请帮我制作一个可以离线打开的“${item.title}”单页网页。\n\n技术要求：\n- 只使用 HTML、CSS 和 JavaScript；\n- 不使用外部 API、账号登录、数据库、CDN、在线图片或付费服务；\n- 所有需要保存的数据仅使用浏览器 localStorage；\n- 先内置 3—5 条虚构示例数据，方便我测试；\n- 页面同时适配电脑和手机；\n- 代码写清楚注释，方便我后续继续改。\n\n第一版目标：${item.goal}\n\n必须实现：\n${item.features.map((feature, index) => `${index + 1}. ${feature}`).join('\n')}\n\n视觉要求：${item.style}\n\n第一版边界：${item.boundary}\n\n请先完成最小可用版本，不要擅自增加复杂功能。完成后打开预览，逐项测试上面的功能，并告诉我下一步最适合加的一个小功能。`;
+    }
+    function upgradePrompt(item) {
+      return `这是我已经能运行的“${item.title}”网页。请不要重写整个项目，只新增这一项：${item.upgrade}\n\n要求：\n1. 保留所有当前已经能用的功能；\n2. 先说明会改哪几个文件或区域；\n3. 完成后打开预览并测试新功能；\n4. 如果出现错误，优先修复，不增加别的功能。`;
+    }
+    function promptFor(item, phase) {
+      return ({ work:workPrompt(item), design:designPrompt(item), code:codePrompt(item), upgrade:upgradePrompt(item) })[phase];
+    }
+    function promptBlock(item, phase, label) {
+      return `<div><p class="prompt-heading"><span>${label}</span><button class="mini-copy" type="button" data-case="${item.id}" data-phase="${phase}">复制</button></p><pre class="prompt">${escapeHTML(promptFor(item, phase))}</pre></div>`;
+    }
+    function caseMarkup(item) {
+      const prompts = [
+        promptBlock(item, 'work', '① Work：把想法变清楚'),
+        promptBlock(item, 'design', '② Design：定视觉方向'),
+        promptBlock(item, 'code', '③ Code：做出第一版'),
+        promptBlock(item, 'upgrade', '④ 升级：只加一个功能')
+      ].join('');
+      return `<details class="card case" data-category="${escapeHTML(item.category)}"><summary><span class="case-number">${escapeHTML(item.no)}</span><span class="case-title"><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.goal)}</p></span><span class="case-mode">${escapeHTML(item.mode)}</span></summary><div class="case-body"><div class="case-tags"><span class="tag category">${escapeHTML(item.category)}</span><span class="tag">${escapeHTML(item.source)}</span></div><p class="case-goal">${escapeHTML(item.goal)}</p><ul class="features">${item.features.map(feature => `<li>${escapeHTML(feature)}</li>`).join('')}</ul><p class="boundary"><strong>第一版边界：</strong>${escapeHTML(item.boundary)}</p><div class="button-row"><button type="button" data-case="${item.id}" data-phase="work">① 先用 Work 梳理</button><button class="secondary" type="button" data-case="${item.id}" data-phase="design">② 用 Design 定风格</button><button type="button" data-case="${item.id}" data-phase="code">③ 复制 Code 提示词</button><button class="secondary" type="button" data-case="${item.id}" data-phase="upgrade">④ 只升级一个功能</button></div><details class="prompt-details"><summary>查看这 4 段完整提示词（也可长按 / 全选复制）</summary><div class="prompt-stack">${prompts}</div></details></div></details>`;
+    }
+    function renderFilters() {
+      filtersEl.innerHTML = filters.map(filter => `<button class="filter" type="button" data-filter="${filter}" aria-pressed="${filter === currentFilter}">${filter}</button>`).join('');
+    }
+    function renderCases() {
+      const visible = cases.filter(item => currentFilter === '全部' || item.category === currentFilter);
+      caseList.innerHTML = visible.map(caseMarkup).join('');
+      caseCount.textContent = `当前显示 ${visible.length} 个案例`;
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+    async function copy(text) {
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (_) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        textarea.remove();
+      }
+      showToast(copied ? '提示词已复制，可以回到 TRAE 粘贴' : '复制失败：请长按或全选提示词后手动复制');
+    }
+    document.addEventListener('click', event => {
+      const target = event.target.closest('[data-target]');
+      if (target) {
+        const prompt = document.getElementById(target.dataset.target);
+        if (prompt) copy(prompt.innerText.trim());
+        return;
+      }
+      const copyButton = event.target.closest('[data-case][data-phase]');
+      if (copyButton) {
+        const item = cases.find(candidate => candidate.id === copyButton.dataset.case);
+        if (item) copy(promptFor(item, copyButton.dataset.phase));
+        return;
+      }
+      const filter = event.target.closest('[data-filter]');
+      if (filter) {
+        currentFilter = filter.dataset.filter;
+        renderFilters();
+        renderCases();
+      }
+    });
+    renderFilters();
+    renderCases();
+  </script>
+</body>
+</html>
