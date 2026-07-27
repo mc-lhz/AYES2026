@@ -6,13 +6,10 @@
   "adapter": "excel",
   "output_filename": "中招志愿者排班表",
   "fields": [
-    {"key": "date",      "label": "日期",             "type": "string", "required": true},
-    {"key": "teacher",   "label": "负责老师",          "type": "string", "required": true},
-    {"key": "task",      "label": "服务任务",          "type": "string", "required": true},
-    {"key": "school",    "label": "服务学校",          "type": "string", "required": true},
-    {"key": "location",  "label": "集合地点",          "type": "string", "required": true},
-    {"key": "morning",   "label": "上午(8:30-11:30)", "type": "boolean", "required": false},
-    {"key": "afternoon", "label": "下午(14:00-17:00)","type": "boolean", "required": false},
+    {"key": "location",  "label": "岗位",          "type": "string", "required": true},
+    {"key": "class",     "label": "班级",             "type": "string", "required": true},
+    {"key": "name",      "label": "姓名",             "type": "string", "required": true},
+    {"key": "contact",   "label": "联系方式",          "type": "string", "required": true},
     {"key": "note",      "label": "备注",             "type": "string", "required": false}
   ]
 }
